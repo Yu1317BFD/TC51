@@ -1,0 +1,7 @@
+﻿<?xml version="1.0" encoding="utf-8" ?>
+<ErrorList version ="1.0">
+  <Error code="1">
+    <ErrorMessage>error</ErrorMessage>
+    <Action>reset</Action>
+  </Error>
+</ErrorList>

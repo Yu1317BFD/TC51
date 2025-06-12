@@ -1,0 +1,4 @@
+GROUP,TID,DESCRIPTION,FUNCTION,TIMEOUT,PARAM1,PARAM2,UNIT,LOW,HIGH,KEY,VAL,DEFECTCODE
+DP932A,xx,,PowerDP932A:readID,5000,,,,,,,,
+DP932A,test_dp932a,,MixTestFunction.testDP932A,5000,,,,,,,,
+DP932A,test_open,,MixTestFunction.testOpen,5000,,,,,,,,

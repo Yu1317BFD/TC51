@@ -1,0 +1,5 @@
+GROUP,TID,DESCRIPTION,FUNCTION,TIMEOUT,PARAM1,PARAM2,UNIT,LOW,HIGH,KEY,VAL
+POWER_UP,Power Supply,,SMU2901A:outputVoltage,2000,3.0,0.01,,,,,
+POWER_UP,Connect Dut,,FNC.open,2000,"COM4",,,,,,
+POWER_UP,Dut Form,,FNC.form,2000,,,,,,,
+POWER_DOWN,Disconnect Dut,,FNC.close,2000,,,,,,,

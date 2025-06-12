@@ -1,0 +1,59 @@
+{
+    "modules": 1,
+    "slots": 1,
+    "zmqports":"$(ProjectWorkDir)\\TM\\TesterConfig\\zmqports.json",
+    "stations":[
+        {
+            "name":"kavan",
+            "stage":"test1",
+            "script":"$(ProjectWorkDir)\\TM\\Profile\\V3_X3316__Test.csv"
+        },
+        {
+            "name":"kavan222222",
+            "stage":"test2",
+            "script":"$(ProjectWorkDir)\\TM\\Profile\\V3_X3316__Test.csv"
+        }
+    ],
+    "processes": [
+        {
+            "args": "-u slot -m module -s slots -d $(ProjectWorkDir)\\TM -f $(ZmqPortFileFullPath) -c $(StationName) -t $(StationStage) -e 1 ",
+            "bin": "TestEngine\\test_engine.lua",
+            "execute": "$(ProjectWorkDir)\\lua\\lua",
+            "name": "Engine",
+            "path": "$(ProjectWorkDir)\\TM",
+            "sleep": 5
+        },
+        {
+            "args": "-u slot -m module -s slots -c -f  $(ZmqPortFileFullPath)",
+            "bin": "sequencer\\sequencer",
+            "execute": "",
+            "name": "Sequencer",
+            "path": "$(ProjectWorkDir)\\TM",
+            "sleep": 1
+        },
+        {
+            "args": "-m module -s slots -f  $(ZmqPortFileFullPath) -z 0",
+            "bin": "StateMachine\\StateMachine.lua",
+            "execute": "$(ProjectWorkDir)\\lua\\lua",
+            "name": "StateMachine",
+            "path": "$(ProjectWorkDir)\\TM",
+            "sleep": 1
+        },
+        {
+            "args": "-u slot -m module -s slots -f $(ZmqPortFileFullPath)",
+            "bin": "DataLogger\\DataLogger.lua",
+            "execute": "$(ProjectWorkDir)\\lua\\lua",
+            "name": "DataLogger",
+            "path": "$(ProjectWorkDir)\\TM",
+            "sleep": 1
+        },
+        {
+            "args": "",
+            "bin": "DelExpFiles\\DelExpFiles",
+            "execute": "",
+            "name": "DelExpFiles",
+            "path": "$(ProjectWorkDir)\\TM",
+            "sleep": 1
+        }
+    ]
+}

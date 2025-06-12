@@ -1,0 +1,36 @@
+{
+
+    "CMD_CONFIG":
+    {
+        "SIB_BOARD":
+        {
+            "FORMAT": { "writeByteCmd":"base_board.testbase_eeprom.write#[%d,[%s]]","readByteCmd":"base_board.testbase_eeprom.read#[%d,%d]","OKAck":"<null>"},
+            "OPTION": { "spliter":",","prefix":"","readByteAck":"(.+)"},
+        }
+    },
+
+    "CAL_INFO": 
+    {
+        "SIB_BOARD":
+        {
+            "TP_PPVBUS_USBC0"  : { "unit": "V", "index":1, "start":0, "stop":0, "step":0, "gain":1, "offset":0 },
+            
+            "TP_PPVBUS_USBC1"  : { "unit": "V", "index":2, "start":0, "stop":0, "step":0, "gain":1, "offset":0 },
+            
+        }
+    },
+
+    "NET_INFO":
+    {
+        "SIB_BOARD":
+        {
+            "TP_PPVBUS_USBC0":
+            [
+                "PPVBUS_USBC0",
+                "USBC_0_SNS" ,
+                "DMM1_D0"
+            ]           
+        }
+    }
+}
+
