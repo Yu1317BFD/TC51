@@ -1,208 +1,111 @@
 local HWIO = {}
 
-HWIO.critical = "100";
-
-HWIO.SupplyTable = {
-
-    VO1 = {
-        DAC = "A", -- DAC D
-        -- DIVIDEADC_SWITCH = 1.6615,--when set to ARM, voltage=voltage/1.62.
-    },
-
-}
-
-HWIO.MeasureTable = {
-        I_SOURCE_SAMPLE        = { IO = { {16, 0}, { 13, 0 }, { 14, 0 }, { 15, 0 }, {16, 1}, }, },
-        DUT_HV_8V_CURRENT      = { IO = { {16, 0}, { 13, 0 }, { 14, 0 }, { 15, 1 }, {16, 1}, }, },
-        DUT_VDD_D_CURRENT      = { IO = { {16, 0}, { 13, 0 }, { 14, 1 }, { 15, 0 }, {16, 1}, }, },     --set Doppler to Idle mode 
-        DUT_VDD_Y_CURRENT      = { IO = { {16, 0}, { 13, 0 }, { 14, 1 }, { 15, 1 }, {16, 1}, }, },
-        V_300mV                = { IO = { {16, 0}, { 13, 1 }, { 14, 0 }, { 15, 0 }, {16, 1}, }, },
-        NTC_TEST_P             = { IO = { {16, 0}, { 13, 1 }, { 14, 0 }, { 15, 1 }, {16, 1}, }, },
-        DUT_ANODE_VOLTAGE      = { IO = { {16, 0}, { 13, 1 }, { 14, 1 }, { 15, 0 }, {16, 1}, }, },
-        DISCONNECT             = { IO = { {16, 0}, }, },
-        
-}
-
-
-
 
 HWIO.RelayTable = {
 
-    SUPPLY_VDD_D_3V={
-       CONNECT       = { IO = { {13,1},{1,1},{0,1}, },},
-       DISCONNECT    = { IO = { {13,0},{1,1},{0,0}, },},   
-    },
-
-    -- SUPPLY_VDD_Y_3V={
-    --    CONNECT       = { IO = { {1,1},{7,1}, },}, 
-    --    DISCONNECT    = { IO = { {1,0},{7,0}, },},      
-    -- },
-    RELAY_VDD_D_3V={
-       CONNECT       = { IO = { {1,1} },},
-       DISCONNECT    = { IO = { {1,0} },},   
-    },
     
-    SUPPLY_HV_8V={
-       CONNECT       = { IO = { {3,1},{2,1}, },}, 
-       DISCONNECT    = { IO = { {3,0},{2,0}, },},      
+
+    SUPPLY_VCC_3V  = {
+        CONNECT    = { IO = { { 9, 1 }, { 11, 1 } } },
+        DISCONNECT = { IO = { { 9, 0 }, { 11, 0 } } },   
     },
 
-     SUPPLY_HV_8V_ENABLE={
-       CONNECT       = { IO = { {3,1}, },}, 
-       DISCONNECT    = { IO = { {3,0}, },},      
+    SHORT_10OHM    =  { 
+        CONNECT    =  {  IO = { { 13, 1 } } },
+        DISCONNECT =  {  IO = { { 13, 0 } } },
     },
 
-     SUPPLY_HV_8V_OUTPUT={
-       CONNECT       = { IO = { {2,1}, },}, 
-       DISCONNECT    = { IO = { {2,0}, },},      
+    CLKTEST        =  { 
+        CONNECT    =  {  IO = { { 28, 1 } } },
+        DISCONNECT =  {  IO = { { 28, 0 } } },
     },
 
-    SUPPLY_HV_0V={
-       CONNECT       = { IO = { {3,1},{2,0}, },}, 
-       DISCONNECT    = { IO = { {3,0},{2,0}, },},      
+    UART_CONNECT   =  { 
+        CONNECT    =  {  IO = { { 12, 1 } } },
+        DISCONNECT =  {  IO = { { 12, 0 } } },
     },
 
-    SUPPLY_HV_0V_ENABLE={
-       CONNECT       = { IO = { {3,1}, },}, 
-       DISCONNECT    = { IO = { {3,0}, },},      
+    OA1_WRK_4700   =  { 
+        CONNECT    =  {  IO = { { 16, 1 } } },
+        DISCONNECT =  {  IO = { { 16, 0 } } },
+    },
+  
+    OA1_WRK_15K    =  { 
+        CONNECT    =  {  IO = { { 18, 1 } } },
+        DISCONNECT =  {  IO = { { 18, 0 } } },
     },
 
-    SUPPLY_HV_0V_OUTPUT={
-       CONNECT       = { IO = { {2,0}, },}, 
-       DISCONNECT    = { IO = { {2,0}, },},      
+    OA1_WRK_4320   =  { 
+        CONNECT    =  {  IO = { { 17, 1 } } },
+        DISCONNECT =  {  IO = { { 17, 0 } } },
     },
 
-    -- DMMReadModel = {
-    --     VOLTAGE      = { IO = { { 5, 1 },{ 4, 0 }, }, },
-    --     LOW_CURRENT  = { IO = { { 5, 0 },{ 4, 0 }, }, },
-    --     BIG_CURRENT  = { IO = { { 5, 0 },{ 4, 1 }, }, },
-    -- },
+    IND1_90K       =  { 
+        CONNECT    =  {  IO = { { 14, 1 } } },
+        DISCONNECT =  {  IO = { { 14, 0 } } },
+    },
+
+    IND1_90K       =  { 
+        CONNECT    =  {  IO = { { 15, 1 } } },
+        DISCONNECT =  {  IO = { { 15, 0 } } },
+    },
 
 
-   --  NTCSwitchAI = {
-   --      NTC_P_TO_TEC_NTC      = { IO = { { 11, 0 }, { 10, 1 }, }, },
-   --      NTC_P_TO_DUT_NTC1     = { IO = { { 11, 1 }, { 10, 0 }, }, },
-   --      NTC_P_TO_DUT_NTC2     = { IO = { { 11, 1 }, { 10, 1 }, }, },
-   --  },
+    SWITCH_SST       =  { 
+        CONNECT    =  {  IO = { { 29, 1 } } },
+        DISCONNECT =  {  IO = { { 29, 0 } } },
+    },
 
-   -- DUT_SDA_D_CTRL={
-   --     DUT_D_CONNECT      ={ IO = { {9,0}, },},
-   --     DISCONNECT         ={ IO = { {9,1}, },},
-   -- },
+    SW2_TO_GND  = { 
+        CONNECT    =  {  IO = { { 20, 1 } } },
+        DISCONNECT =  {  IO = { { 20, 0 } } },
+    },
 
-   -- DUT_STATUS_CTRL={
-   --     CONNECT            ={ IO = { {2,1}, },},
-   --     DISCONNECT         ={ IO = { {2,0}, },},
-   -- },
+    SW1_TO_GND  = { 
+        CONNECT    =  {  IO = { { 19, 1 } } },
+        DISCONNECT =  {  IO = { { 19, 0 } } },
+    },
 
-   -- DUT_SDA_Y_CTRL={
-   --     DUT_Y_CONNECT      ={ IO = { {1,1}, },},
-   --     DISCONNECT         ={ IO = { {1,0}, },},
-   -- },
+    TXOUT_3K   = { 
+        CONNECT    =  {  IO = { { 23, 1 } } },
+        DISCONNECT =  {  IO = { { 23, 0 } } },
+    },
 
-   -- DUT_ANODE_MCU_CTRL={
-   --      DUT_ANODE_TO_CURR_P_SUPPLY     ={ IO = { {3,1}, },},    
-   --      DUT_ANODE_TO_ANODE_P_INPUT     ={ IO = { {3,0}, },},    
-   -- },
 
-   -- VDD_D_3V_SHDN ={
-   --     CONNECT     = { IO = { {8,1}, },},
-   --     DISCONNECT  = { IO = { {8,0}, },},
-   -- },
+    OA1_WRK_OPEN   = { IO = { { 16, 0 }, { 17, 0 }, { 18, 0 } } },
 
-   -- VDD_Y_3V_SHDN ={
-   --     CONNECT     = { IO = { {7,1}, },},
-   --     DISCONNECT  = { IO = { {7,0}, },},
-   -- },
+    MEAS_TXOUT      = { IO = { { 1, 1 }, { 2, 1 }, { 3, 0 }, { 4, 1 }, { 5, 1 }, { 26, 0 }, { 27, 0 }, { 21, 1 } } },
 
-   -- VCC_HV_8V_SHDN ={
-   --     CONNECT     = { IO = { {6,1}, },},
-   --     DISCONNECT  = { IO = { {6,0}, },},
-   -- },
+    MEAS_TEST =      { IO  = { { 1, 1 }, { 2, 1 }, { 3, 0 }, { 4, 0 }, { 5, 1 }, { 26, 0 }, { 27, 0 } } },
 
-   -- DUT_ANODE_RIPPLE_CTRL={
-   --     DUT_ANODE_P_CONNECT_TO_RIPPLE    ={ IO = { {25,1}, },},    
-   --     DUT_ANODE_P_INPUT_OPEN           ={ IO = { {25,0}, },},    
-   -- },
+    MEAS_VCAL =       { IO = { { 1, 0 }, { 2, 0 }, { 3, 1 }, { 4, 0 }, { 5, 1 }, { 26, 0 }, { 27, 0 } } },
 
-   -- I_CTRL_EN ={
-   --     CONNECT     ={ IO = { {12,1}, },},
-   --     DISCONNECT  ={ IO = { {12,0}, },},
-   -- },
+    MEAS_DUT_3V     = { IO = { { 9, 1 }, { 10, 0 }, { 11, 1 } } },
 
-   -- DUT_HV_CTRL ={
-   --     CONNECT     = { IO = { {26,1}, },},
-   --     DISCONNECT  = { IO = { {26,0}, },},
-   -- },
-   -- CAMERA_CTRL_1 ={
-   --     CONNECT     = { IO = { {27,1}, },},
-   --     DISCONNECT  = { IO = { {27,0}, },},
-   -- },
-   -- CAMERA_CTRL_2 ={
-   --     CONNECT     = { IO = { {28,1}, },},
-   --     DISCONNECT  = { IO = { {28,0}, },},
-   -- },
-   -- CAMERA_CTRL_3 ={
-   --     CONNECT     = { IO = { {29,1}, },},
-   --     DISCONNECT  = { IO = { {29,0}, },},
-   -- },
-   RELAY_CTRL_1 ={
-       CONNECT     = { IO = { {11,0}, },},
-       DISCONNECT  = { IO = { {11,1}, },},
-   },
-   -- RELAY_CTRL_2 ={
-   --     CONNECT     = { IO = { {31,1}, },},
-   --     DISCONNECT  = { IO = { {31,0}, },},
-   -- },
-   DUT_ATEST_CTRL ={
-       CONNECT     = { IO = { {12,1}, },},
-       DISCONNECT  = { IO = { {12,0}, },},
-   },
+    MEAS_DAC1_VREF  = { IO = { { 24, 1 }, { 26, 0 }, { 27, 1 } } }, 
 
-   ENABLE_IIC_1V2 ={
-       CONNECT     = { IO = { {4,1}, },},
-       DISCONNECT  = { IO = { {4,0}, },},
-   },
+    MEAS_IND1_1K    = { IO = { { 22, 0 }, { 23, 1 }, { 25, 0 }, { 26 , 1} } },
 
-   ENABLE_IIC_1V8 ={
-       CONNECT     = { IO = { {5,1}, },},
-       DISCONNECT  = { IO = { {5,0}, },},
-   },
+    MEAS_IND1       = { IO = { { 25, 0 }, { 26 , 1} } },
 
-   ENABLE_IIC ={
-       CONNECT     = { IO = { {4,1}, {5,1}, },},
-       DISCONNECT  = { IO = { {4,0}, {5,1}, },},
-   },
+    MEAS_IND2_1K    = { IO = { { 22, 1 }, { 23, 1 }, { 25, 1 }, { 26 , 1} } },
+        
+    MEAS_VDAC0    = { IO = { { 1, 1 }, { 2, 0 }, { 3, 0 }, { 4 ,1 }, { 5, 1 }, { 26, 0 }, { 27, 0 } } },
 
-   ENABLE_STATUS_1V2 ={
-       CONNECT     = { IO = { {8,1}, {9,0}, },},
-       DISCONNECT  = { IO = { {8,0}, {9,0}, },},
-   },
+    MEAS_VDAC1    = { IO = { { 1, 1 }, { 2, 0 }, { 3, 1 }, { 4, 0 }, { 5, 1 }, { 26, 0 } , { 27, 0 } } },
 
-   ENABLE_STATUS_1V8 ={
-       CONNECT     = { IO = { {8,0}, {9,1}, },},
-       DISCONNECT  = { IO = { {8,0}, {9,0}, },},
-   },
+    MEAS_OA1_WRK  = { IO = { { 1, 1 }, { 2, 1 }, { 3, 1 }, { 4, 0 }, { 5, 1 }, { 26, 0 } , { 27, 0 } } },
 
-   ENABLE_STATUS_OD ={
-       CONNECT     = { IO = { {10,1},  },},
-       DISCONNECT  = { IO = { {10,0},  },},
-   },
+    MEAS_A1_POS   = { IO = { { 1, 1 }, { 2, 0 }, { 3, 0 }, { 4, 0 }, { 5, 1 }, { 26, 0 } , { 27, 0 } } },
 
-   ENABLE_IIC_G ={
-       CONNECT     = { IO = { {6,1}, },},
-       DISCONNECT  = { IO = { {6,0}, },},
-   },
+    MEAS_OA1_1    = { IO = { { 1, 0 }, { 2, 1 }, { 3, 1 }, { 4, 0 }, { 5, 1 }, { 26, 0 } , { 27, 0 } } },
 
-   SEL_IIC_G_1V2 ={
-       CONNECT     = { IO = { {7,0}, },},
-       DISCONNECT  = { IO = { {7,1}, },},
-   },
+    MEAS_VREF     = { IO = { { 1, 1 }, { 2, 1 }, { 3, 1 }, { 4, 0 } ,{ 5, 1 }, { 26, 0 }, { 27, 0 } } },
 
-   SEL_IIC_G_1V8 ={
-       CONNECT     = { IO = { {7,1}, },},
-       DISCONNECT  = { IO = { {7,0}, },},
-   },
+    MEAS_PEAK_VOLT = { IO = { { 24, 0 } ,{ 26, 0 }, { 27, 1 } } },
+
+
+
 }
 
 return HWIO

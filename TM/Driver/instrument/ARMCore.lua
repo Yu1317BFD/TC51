@@ -372,9 +372,8 @@ function _ARM_.SetIO(sequence)
     local io_config = relay_config[status]
     print("io_config", io_config)
     if not io_config then
-        error(string.format("Status '%s' not found for model '%s'", status, model))
+        io_config = relay_config
     end
-
     local cmd = SetState(io_config)
     print("cmd", cmd)
     local response = armObj:sendReceive(cmd, timeout)

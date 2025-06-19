@@ -29,7 +29,7 @@ function FNC.open(sequence)
     print("       Opening FNC Port            ");
     print("fnc Device : ", fncObj);
     fncObj:setDetectString("CMD OK");
-    fncObj:setTerminalString("\r\n")
+    fncObj:setTerminalString("\r")
     fncObj:setSerialPort(setting or "19200,n,8,1")
     if fncObj:open(tostring(port)) then
         return true;
@@ -60,13 +60,125 @@ end
 
 
 function FNC.form(sequence)
-	local cmd = "$form?"
-	local response = fncObj:sendReceive(cmd, 1000)
+	local cmd = "$form"
+	if sequence and sequence.param1 then
+		local T,S,D = string.match(sequence.param1,"(%d);(%d);(%d);")
+		cmd = cmd..","..T..","..S..","..D
+	else
+		cmd = cmd.."?"
+	end
+	local response = fncObj:sendReceive(cmd..param, 1000)
 	if response == "" then
 		print("got nil from FNC")
 		return false
 	end
-	return string.gsub(response,"\n",";")
+	return true
+end
+
+function FNC.vbias(sequence)
+	local cmd = "$vbias"
+	if sequence and sequence.param1 then
+		for v in string.gmatch(sequence.param1,"(%d-);") do
+        	cmd = cmd..","..v
+    	end
+	end
+	local response = fncObj:sendReceive(cmd..param, 1000)
+	if response == "" then
+		print("got nil from FNC")
+		return false
+	elseif string.find(response,"FAIL") then
+		print("Error vbias CMD")
+		return false
+	else
+		print("Got message form FNC"..response)
+	end
+	return true
+end
+
+function FNC.calw(sequence)
+	local cmd = "$calw"
+	if sequence and sequence.param1 then
+		for v in string.gmatch(sequence.param1,"(%d-);") do
+        	cmd = cmd..","..v
+    	end
+	end
+	local response = fncObj:sendReceive(cmd..param, 1000)
+	if response == "" then
+		print("got nil from FNC")
+		return false
+	elseif string.find(response,"FAIL") then
+		print("Error calw CMD")
+		return false
+	else
+		print("Got message form FNC"..response)
+	end
+	return true
+end
+
+function FNC.cali(sequence)
+	ocal cmd = "$cali"
+	if sequence and sequence.param1 then
+		for v in string.gmatch(sequence.param1,"(%d-);") do
+        	cmd = cmd..","..v
+    	end
+	end
+	local response = fncObj:sendReceive(cmd..param, 1000)
+	if response == "" then
+		print("got nil from FNC")
+		return false
+	elseif string.find(response,"FAIL") then
+		print("Error cali CMD")
+		return false
+	else
+		print("Got message form FNC"..response)
+	end
+	return true
+end
+
+function FNC.setting(sequence)
+	local cmd = sequence.param1
+	if sequence and sequence.param2 then
+		for v in string.gmatch(sequence.param2,"(%d-);") do
+        	cmd = cmd..","..v
+    	end
+	end
+	local response = fncObj:sendReceive(cmd, 1000)
+	if response == "" then
+		print("got nil from FNC")
+		return false
+	elseif string.find(response,"FAIL") then
+		print("Error CMD "..cmd)
+		return false
+	else
+		print("Got message form FNC"..response)
+	end
+	return true
+end
+
+
+
+
+
+
+function FNC.confirm(sequence)
+	fncObj:setTerminalString("\r")
+	fncObj:setDetectString("!");
+	local cmd = "$"
+	local response = fncObj:sendReceive(cmd, 1000)
+	for i = 1,10 do 
+		if response == "" then
+			print("got nil from FNC, try again, times: "..i)
+		else
+			fncObj:setDetectString("CMD OK");
+			return true
+		end
+	end
+	return false
+end
+
+
+function FNC.measFreq(sequence)
+	local cmd = "Scalk1"
 end
 
 
