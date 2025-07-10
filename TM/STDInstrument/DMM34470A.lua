@@ -1,11 +1,34 @@
 local UnitUtil = require("utils.UnitUtil")
-local TcpClient = require("console.TcpClient")
-local DMM34470A = TcpClient:inherit()
+local time_utils = require("utils.time_utils")
+local ZmqDevice = require("console.ZmqDevice")
+
+local DMM34470A = ZmqDevice:inherit()
+DMM34470A.type = "libTcp"
+DMM34470A.nameList = {
+    DMM34470A = "DMM34470A_deviceName"
+}
+
+
+function DMM34470A:new(deviceName)
+    local instance = ZmqDevice:new(deviceName, "libTcp")
+    setmetatable(instance, self)
+    self.__index = self
+    return instance
+end
+
 
 function DMM34470A:reset()
     self:writeString("*RST")
     self:writeString("*CLS")
     self:writeString("SYSTEM:REMOTE")
+end
+
+
+function DMM34470A:IDN()
+    self:setDetectString("\n")
+    self:setTerminalString("\n")
+    local device_SN = self:sendReceive("*IDN?", 3000)
+    return device_SN
 end
 
 function DMM34470A:measureValue(cmdmode, unit, mode)

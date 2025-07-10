@@ -23,7 +23,7 @@ function _callback_.start_test(par)    --Initial function for startup test,you c
 	engine_log_name = common.ParseFileOrFolderName(engine_log_name);
 	_Global_OpenEngineLog(CONFIG.PROCESS_LOG_PATH,engine_log_name);
 	tc:WriteProcessPath(CONFIG.PROCESS_LOG_PATH);
-	-- deviceReset.Reset();
+	deviceReset.Reset();
 	-- <<Add your own onTest code below
 	-->>Add your own onTest code above
 	return true

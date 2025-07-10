@@ -3,22 +3,218 @@ POWER_UP,SHORT 10Ohm,,ARMCore.SetIO,2000,SHORT_10OHM,CONNECT,,,,,
 POWER_UP,REMOVE 10Ohm,DELAY,Global.Delay,15000,1000,,,,,,
 POWER_UP,2901A Power Supply,,SMU2901A:outputVoltage,2000,3.0,0.01,,,,,
 POWER_UP,CONNECT 3V,,ARMCore.SetIO,2000,SUPPLY_VCC_3V,CONNECT,,,,,
-POWER_UP,MEASURE 3V,,3458A:measVolt,15000,,,V,2.95,3.05,,
+POWER_UP,MEASURE 3V,,DMM3458A:measVolt,15000,,,V,2.95,3.05,,
 POWER_UP,Wait for Awake,DELAY,Global.Delay,15000,1500,,,,,,
 COMMUNICATION,UART Enable,,ARMCore.SetIO,2000,UART_CONNECT,CONNECT,,,,,
 COMMUNICATION,Connect Dut,,FNC.open,2000,"COM4",,,,,,
 COMMUNICATION,Confirm uart function,,FNC.confirm,2000,,,,,,,
 CONFIGURATION,Dut Form set format,,FNC.form,2000,1;2;0;,,,,,,
 CONFIGURATION,Dut Form get format,,FNC.form,2000,,,,,,,
-CONFIGURATION,Dut nonimal bias setting,,FNC.setting,2000,"vbias",1287;1628;2048;,,,,,
-CONFIGURATION,Dut nonimal work setting,,FNC.setting,2000,"calw",3590;5212;3572;3608;4120;6304;,,,,,
-CONFIGURATION,Dut nonimal indicate setting,,FNC.setting,2000,"cali",9158;9158;41178;41178;40086;42270;,,,,,
-CONFIGURATION,Dut factory A/D cal & temp sensor cal setting,,FNC.setting,2000,"calt",9158;9158;41178;41178;40086;42270;,,,,,
-CONFIGURATION,Dut algorithm constants setting,,FNC.setting,2000,"cona",200;251;99;99;0;6303;187;3072;250;50,,,,,
-CONFIGURATION,Dut nonimal fault constants setting,,FNC.setting,2000,"conf",44;400;400;1000;1000;,,,,,
-CONFIGURATION,Dut nonimal battery thresholds setting,,FNC.setting,2000,"calv",27803;26810;34753;25817;10071;,,,,,
-CONFIGURATION,Dut crystal load cap setting,,FNC.setting,2000,"xtl",1;,,,,,
-CONFIGURATION,Dut init config setting,,FNC.setting,2000,"col1",96;,,,,,
-CONFIGURATION,Turn engineering mode off,,FNC.setting,2000,"colo",0;,,,,,
+CONFIGURATION,Dut nonimal bias setting,,FNC.setting,2000,"$vbias",1287;1628;2048;,,,,,
+CONFIGURATION,Dut nonimal work setting,,FNC.setting,2000,"$calw",3590;5212;3572;3608;4120;6304;,,,,,
+CONFIGURATION,Dut nonimal indicate setting,,FNC.setting,2000,"$cali",9158;9158;41178;41178;40086;42270;,,,,,
+CONFIGURATION,Dut factory A/D cal & temp sensor cal setting,,FNC.setting,2000,"$calt",9158;9158;41178;41178;40086;42270;,,,,,
+CONFIGURATION,Dut algorithm constants setting,,FNC.setting,2000,"$cona",200;251;99;99;0;6303;187;3072;250;50,,,,,
+CONFIGURATION,Dut nonimal fault constants setting,,FNC.setting,2000,"$conf",44;400;400;1000;1000;,,,,,
+CONFIGURATION,Dut nonimal battery thresholds setting,,FNC.setting,2000,"$calv",27803;26810;34753;25817;10071;,,,,,
+CONFIGURATION,Dut crystal load cap setting,,FNC.setting,2000,"$xtl",1;,,,,,
+CONFIGURATION,Dut init config setting,,FNC.setting,2000,"$col1",96;,,,,,
+CONFIGURATION,Turn engineering mode off,,FNC.setting,2000,"$colo",0;,,,,,
+
+OSCIALLATOR,ESnable frequence output,,FNC.setting,2000,"$calk",1;,,,,,
+OSCIALLATOR,Measure frequence delay,DELAY,Global.Delay,15000,1000,,,,,,
+OSCIALLATOR,Get Frequence from counter,,Counter5313A:measureFreq,2000,1.1,,Hz,32765,32771,,
+OSCIALLATOR,Disable frequence output,,FNC.setting,2000,"$calk",0;,,,,,
+PRGORAM_METER_SN,Program meter,,FNC.readMeterMsg,2000,,,,,,,
+
+
+
+SET_ALARM,Set alarm1,,FNC.setAlms,2000,"$alms",1,,,,,
+SET_ALARM,Set alarm2,,FNC.setAlms,2000,"$alms",2,,,,,
+SET_ALARM,Set alarm3,,FNC.setAlms,2000,"$alms",3,,,,,
+SET_ALARM,Set alarm4,,FNC.setAlms,2000,"$alms",4,,,,,
+SET_ALARM,Read alarm msg,,FNC.readAlms,2000,"$alms?",,"01  00:00  00  02  00:00  00  03  00:00  00  04  00:00  00  CMD OK","01  00:00  00  02  00:00  00  03  00:00  00  04  00:00  00  CMD OK",,
+
+SET_CURRENT_TIME,Set current time,,FNC.setTime,2000,,,,,,,
+
+
+CHECK_SUM,Check sum,,FNC.checkSum,2000,,,,0x53AA,0x53AA,,
+
+CLEAR_ERROR_LOG,Clear error log,,FNC.setting,2000,"$colz",2;,,,,,
+CLEAR_ERROR_LOG,Clear error log,,FNC.setting,2000,"$colz",1;,,,,,
+
+TURNING_CAL_RES_OFF,Turnning calibration resitor off,,FNC.setting,2000,"$calc",0;,,,,,
+
+SET_BIAS,Verify proper vaule were set,,FNC.vbias,2000,,,,,,,
+SET_BIAS,Turn afe on,,FNC.setting,2000,"$calf",1;,,,,,
+SET_BIAS,Wait 330ms,DELAY,Global.Delay,15000,330,,,,,,
+SET_BIAS,Measure DAC0,,FNC.measureDAC,2000,MEAS_VDAC0,,,,,,
+SET_BIAS,Measure DAC1,,FNC.measureDAC,2000,MEAS_VDAC1,,,,,,
+SET_BIAS,Measure OA1 WRK,,FNC.measureDAC,2000,MEAS_OA1_WRK,,,,,,
+SET_BIAS,Set the bias to super speed assay,,FNC.setCalFactor,2000,,,,,,,
+SET_BIAS,Verify proper vaule were set after cal,,FNC.vbias,2000,,,,,,,
+SET_BIAS,Turn afe on,,FNC.setting,2000,"$calf",1;,,,,,
+
+
+CHECK_BIAS,Measure DAC0,,FNC.measureDAC,2000,MEAS_VDAC0,,,,,,
+CHECK_BIAS,Turn afe on,,FNC.setting,2000,"$calf",1;,,,,,
+CHECK_BIAS,Wait 330ms,DELAY,Global.Delay,15000,330,,,,,,
+CHECK_BIAS,Measure OA1 WRK,,FNC.measureDAC,2000,MEAS_OA1_WRK,,,,,,
+CHECK_BIAS,Calculator bias offset,,FNC.getOffset,2000,WRK,Vbias,,,,,
+CHECK_BIAS,Turn on temp sensor circuit,,FNC.setting,2000,"$tson",1;,,,,,
+CHECK_BIAS,Calculator bias offset,,FNC.getOffset,2000,WRK,TS_Bias,,,,,
+CHECK_BIAS,Verify DAC0 proper vaule were set,,FNC.vbias,2000,"?",{{DAC0}},,,,,
+CHECK_BIAS,Verify DAC1_B proper vaule were set,,FNC.vbias,2000,"?",{{DAC1_B}},,,,,
+CHECK_BIAS,Verify DAC1_C proper vaule were set,,FNC.vbias,2000,"?",{{DAC1_C}},,,,,
+
+DETERMINE_THE_ZERO_CURRENT,OPEN J1-5 or PIN4,,ARMCore.SetIO,2000,OA1_WRK_OPEN,DISCONNECT,,,,,
+DETERMINE_THE_ZERO_CURRENT,OPEN J1-2 or PIN1,,ARMCore.SetIO,2000,IND2_90K,DISCONNECT,,,,,
+DETERMINE_THE_ZERO_CURRENT,OPEN J1-4 or PIN3,,ARMCore.SetIO,2000,IND1_90K,DISCONNECT,,,,,
+DETERMINE_THE_ZERO_CURRENT,READ AD Counter from all channel,,FNC.cala,2000,8,,,,,,
+
+
+
+POWER_TEST,READ AD Counter from all channel,CI1_offset,FNC.cala,2000,8,CI1_offset,,,,,
+POWER_TEST,READ AD Counter from all channel,CI2_offset,FNC.cala,2000,8,CI2_offset,,,,,
+POWER_TEST,READ AD Counter from all channel,CW_offset,FNC.cala,2000,8,CW_offset,,,,,
+POWER_TEST,MEASURE R27,,FNC.measureDAC,2000,MEAS_IND1_1K,{{R27_measured}},,,,,
+POWER_TEST,MEASURE R25,,FNC.measureDAC,2000,MEAS_IND2_1K,{{R25_measured}},,,,,
+POWER_TEST,CONNECT 90KOHM to IND1,,ARMCore.SetIO,2000,IND1_90K,CONNECT,,,,,
+POWER_TEST,CONNECT 90KOHM to IND2,,ARMCore.SetIO,2000,IND2_90K,CONNECT,,,,,
+POWER_TEST,CONNECT 4.7KOHM to WRK,,ARMCore.SetIO,2000,OA1_WRK_4700,CONNECT,,,,,
+POWER_TEST,Turn afe on,,FNC.setting,2000,"$calf",1;,,,,,
+POWER_TEST,Wait 330ms,DELAY,Global.Delay,15000,330,,,,,,
+POWER_TEST,Measure OA1 WRK,,FNC.measureDAC,2000,MEAS_VDAC0,,,,,,
+POWER_TEST,Measure Ihi,,FNC.Ihi,2000,Ihi,{{Ihi}},,,,,
+POWER_TEST,Measure Iind,,FNC.Iind,2000,[[R27_measured]],{{Iind1}},,,,,
+POWER_TEST,Measure Iind,,FNC.Iind,2000,[[R25_measured]],{{Iind2}},,,,,
+
+
+POWER_TEST,READ AD Counter from all channel CI1_offset,CI1_offset,FNC.cala,2000,8,CI1_22,,,,,
+POWER_TEST,READ AD Counter from all channel CI2_offset,CI2_offset,FNC.cala,2000,8,CI2_22,,,,,
+POWER_TEST,READ AD Counter from all channel CW_100,CW_100,FNC.cala,2000,8,CW_100,,,,,
+
+
+POWER_TEST,Measure Mi1,,FNC.measSlope,2000,Iind1,,,,,,
+POWER_TEST,Measure Mi2,,FNC.measSlope,2000,Iind2,,,,,,
+POWER_TEST,Measure MWH,,FNC.measSlope,2000,Ihi,,,,,,
+
+
+ALIBRATE_THE_POWER,2901A Power Supply setting,,SMU2901A:outputVoltage,2000,3.0,0.01,,,,,
+ALIBRATE_THE_POWER,Turn afe on,,FNC.setting,2000,"$calf",1;,,,,,
+ALIBRATE_THE_POWER,Wait 330ms,DELAY,Global.Delay,15000,330,,,,,,
+
+-- GET VCCmfg form DMM
+ALIBRATE_THE_POWER,READ AD Counter from all channel,CVCCmfg,FNC.cala,2000,8,CVCCmfg,,,,,
+ALIBRATE_THE_POWER,Measure MVbatt,,FNC.measSlope,2000,[[VCCmfg]],,,,,,
+ALIBRATE_THE_POWER,Measure MVbatt,,FNC.measSlope,2000,[[VCCmfg]],,10nV/count,,,,
+ALIBRATE_THE_POWER,Calculate Clowbatt,,FNC.calculateClowbatt,2000,,,,,,,
+ALIBRATE_THE_POWER,Calculate Cdeatbatt,,FNC.calculateCdeatbatt,2000,,,,,,,
+ALIBRATE_THE_POWER,Calculate CVcc_max,,FNC.calculateCVcc_max,2000,,,,,,,
+ALIBRATE_THE_POWER,Calculate CVcc_min,,FNC.calculateCVcc_min,2000,,,,,,,
+CVcc_min_min
+CVcc_min_max
+ALIBRATE_THE_POWER,set A/D gain reference,,FNC.setting,2000,"$calt",0;,,,,,
+
+ALIBRATE_THE_POWER,run vbias after $calf,,FNC.vbias,2000,"?",DAC1_C,,,,,
+ALIBRATE_THE_POWER,Turn afe on,,FNC.setting,2000,"$calf",1;,,,,,
+-- connect 15kohm between p4 and gnd
+ALIBRATE_THE_POWER,Turn afe on,Second,FNC.setting,2000,"$calf",1;,,,,,
+-- measure VW_40
+ALIBRATE_THE_POWER,READ AD Counter from channel1,CW_40,FNC.cala,2000,1,CW_40,,,,,
+--remove 15kohm
+-- set work current Iw2 to 138ua
+-- connect 4.32kohm P4 to GND
+ALIBRATE_THE_POWER,Turn afe on,Third,FNC.setting,2000,"$calf",1;,,,,,
+-- measure VW_138
+ALIBRATE_THE_POWER,READ AD Counter from channel1,CW_138,FNC.cala,2000,1,CW_138,,,,,
+ALIBRATE_THE_POWER,Calculate temp sensor slope A/D channel slope,Mad_ts,FNC.measSlope,2000,1,Mad_ts,,,,,
+ALIBRATE_THE_POWER,Turn afe on,Fourth,FNC.setting,2000,"$calf",1;,,,,,
+-- measure Vts_div
+ALIBRATE_THE_POWER,Calculate temp sensor slope,MTS,FNC.measSlope,2000,1,MTS,,,,,
+-- remove 4.32kohm
+ALIBRATE_THE_POWER,run vbias after $calf,,FNC.vbias,2000,DAC1_B,DAC1_C,,,,,
+ALIBRATE_THE_POWER,Turn afe on,Fifth,FNC.setting,2000,"$calf",1;,,,,,
+
+
+PROGRAM_CALIBRATION,Dut nonimal fault constants setting,TEMP,FNC.setting,2000,"$conf",44;400;400;1000;1000;,,,,,
+PROGRAM_CALIBRATION,verify the proper temperature thresholds were set,,FNC.conf,2000,,,,,,,
+
+
+PROGRAM_CALIBRATION,Dut algorithm constants setting,,FNC.setting,2000,"$cona",200;251;99;99;0;6303;187;3072;250;50,,,,,
+PROGRAM_CALIBRATION,verify the proper configuration parameters were set,,FNC.cona,2000,,,,,,,
+
+
+PROGRAM_CALIBRATION,Dut nonimal work setting,,FNC.setting,2000,"$calw",3590;5212;3572;3608;4120;6304;,,,,,
+PROGRAM_CALIBRATION,verify the proper Work and Cal Res values were set,,FNC.calw,2000,,,,,,,
+
+
+
+PROGRAM_CALIBRATION,Dut nonimal indicate setting,,FNC.setting,2000,"$cali",9158;9158;41178;41178;40086;42270;,,,,,
+PROGRAM_CALIBRATION,verify the proper Indicator calibration values were set,,FNC.cali,2000,,,,,,,
+
+
+
+PROGRAM_CALIBRATION,Dut nonimal battery thresholds setting,,FNC.setting,2000,"$calv",27803;26810;34753;25817;10071;,,,,,
+PROGRAM_CALIBRATION,verify the proper Battery / Vcc threshold values were set,,FNC.calv,2000,,,,,,,
+
+
+
+PROGRAM_CALIBRATION,Dut factory A/D cal & temp sensor cal setting,,FNC.setting,2000,"$calt",9158;9158;41178;41178;40086;42270;,,,,,
+PROGRAM_CALIBRATION,verify the proper Battery / Vcc threshold values were set,,FNC.calt,2000,,,,,,,
+
+
+
+AMBIENT_AND_INTERNAL_TEMPERATURE_MEASUREMENT -- measure as Tamb
+
+AMBIENT_AND_INTERNAL_TEMPERATURE_MEASUREMENT,Measure meter internal temperature,,FNC.temp,2000,[[Tamb]],,,,,,
+
+
+
+
+SST_GLUCOSE_MEASUREMENT,turn off the PC Detect mode,,FNC.setting,2000,"$col1",0;,,,,,
+SST_GLUCOSE_MEASUREMENT,turn off the temperature compensation,,FNC.setting,2000,"$tcmp",0;,,,,,
+-- send run cmd to enter SST measure mode, SST will return > LEAVE RUN MODE
+SST_GLUCOSE_MEASUREMENT,read the measured value from the UUT,functgluc,FNC.setting,2000,"$log",1;,,,,,
+
+
+BEEPER_SOUND_LEVEL_TEST,turn on beeper,,FNC.setting,2000,"$beep",1;,,,,,
+-- DMM3458A read VPP
+BEEPER_SOUND_LEVEL_TEST,turn off beeper,,FNC.setting,2000,"$beep",0;,,,,,
+
+MEMORY_LOG_FILE_TRANSFER,download_the_UUT_Memory_Log,,FNC.mem,2000,,,,,,,
+MEMORY_LOG_FILE_TRANSFER,download_the_UUT_Memory_Log SN,SN,FNC.logVerify,2000,SN,,,,,,
+MEMORY_LOG_FILE_TRANSFER,download_the_UUT_Memory_Log SWVer,SWVer,FNC.logVerify,2000,SWVer,,,,,,
+MEMORY_LOG_FILE_TRANSFER,download_the_UUT_Memory_Log RTC_deviation,RTC_deviation,FNC.logVerify,2000,RTC_deviation,,,,,,
+MEMORY_LOG_FILE_TRANSFER,download_the_UUT_Memory_Log recent_glucose_diff,recent_glucose_diff,FNC.logVerify,2000,recent_glucose_diff,,,,,,
+-- set power to 3.0
+POWER_AND_REFERENCE_TESTS,force the UUT to power all system AFE functions,,FNC.hwda,2000,,,,,,,
+POWER_AND_REFERENCE_TESTS,Wait 200ms,DELAY,Global.Delay,15000,200,,,,,,
+-- measure current
+-- short TP48 -GND
+POWER_AND_REFERENCE_TESTS,Wait 500ms,DELAY,Global.Delay,15000,500,,,,,,
+-- remove TP48 -GND
+POWER_AND_REFERENCE_TESTS,2901A Power Supply,,SMU2901A:outputVoltage,2000,2.8,0.01,,,,,
+POWER_AND_REFERENCE_TESTS,Turn afe on,,FNC.setting,2000,"$calf",1;,,,,,
+POWER_AND_REFERENCE_TESTS,Measure DAC0,,FNC.measureDAC,2000,MEAS_VDAC0,,,,,,
+
+
+RS232_TRANSMIT_OUTPUT_LEVEL _TEST,set the TXOUT output to a high state,,FNC.hwda,2000,,,,,,,
+RS232_TRANSMIT_OUTPUT_LEVEL,Disconnect Dut,,FNC.close,2000,,,,,,,
+-- connect 3kohm P14 to GND
+RS232_TRANSMIT_OUTPUT_LEVEL,Measure TXOUT,,FNC.measureDAC,2000,MEAS_TXOUT,,,,,,
+-- short TP48 -GND
+RS232_TRANSMIT_OUTPUT_LEVEL,Wait 500ms,DELAY,Global.Delay,15000,500,,,,,,
+-- remove TP48 -GND
+
+--disconnect the cable from the SST to the UUT and RS232 to the UUT
+OFF_CURRENT_TEST,2901A Power Supply,,SMU2901A:outputVoltage,2000,3.0,0.01,,,,,
+--short TP47 to GND
+OFF_CURRENT_TEST,Wait 3000ms,DELAY,Global.Delay,15000,3000,,,,,,
+--reomve TP47 to GND
+OFF_CURRENT_TEST,7.10.22.4	Insert a 10 second delay for stabilization,DELAY,Global.Delay,15000,10000,,,,,,
+-- measure current
+
+
 
 POWER_DOWN,Disconnect Dut,,FNC.close,2000,,,,,,,

@@ -6,12 +6,12 @@
         {
             "name":"kavan",
             "stage":"test1",
-            "script":"$(ProjectWorkDir)\\TM\\Profile\\V3_X3316__Test.csv"
+            "script":"$(ProjectWorkDir)\\TM\\Profile\\debug__Test.csv"
         },
         {
             "name":"kavan222222",
             "stage":"test2",
-            "script":"$(ProjectWorkDir)\\TM\\Profile\\V3_X3316__Test.csv"
+            "script":"$(ProjectWorkDir)\\TM\\Profile\\debug__Test.csv"
         }
     ],
     "processes": [

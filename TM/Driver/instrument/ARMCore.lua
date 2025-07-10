@@ -2,7 +2,7 @@ print("< ARMCore > Load instrument.ARMCore.lua....")
 local _ARM_ = {}
 local DeviceName = "ARMCore_DEVICE" .. args.id
 local ZmqDevice = require("console.ZmqDevice")
-local armObj = ZmqDevice:new("COM7", "serial")
+local armObj = ZmqDevice:new("COM11", "serial")
 local parse_module = require("module.parse_module")
 local arm_cmd_table = require("hw.ARMCommands")
 local uuid = require("utils.uuid")
@@ -469,6 +469,19 @@ end
 function _ARM_.setIOMap2TM()
     
 end
+
+function _ARM_.getTemp(sequence)
+    local cmd = "TMP117 GET TMP"
+    local timeout = (sequence and sequence.timeout and tonumber(sequence.timeout)) or 2000;
+    local response = armObj:sendReceive(cmd, timeout) or ""
+    local temp = string.match(response,"Temp value: (.-)\r\n")
+    if not temp then
+        return "--FAIL--No temp"
+    end
+    return temp
+end
+
+
 
 print("< ARMCore > Load instrument.ARMCore.lua Success")
 return _ARM_
