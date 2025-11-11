@@ -1,2 +1,23 @@
 GROUP,TID,DESCRIPTION,FUNCTION,TIMEOUT,PARAM1,PARAM2,UNIT,LOW,HIGH,KEY,VAL
+BLE DISCONNECT,disconnect device,,TC51.delete,5000,,,,,,,
+
+BLE CONNECT,connect,,TC51.getMacAddress,8000,,,,,,,
+
 CONFIGURATION,Dut getSN,,FNC.getDutSN,2000,,,,,,,
+
+TYPE-C_test,disableOutput,,TC51.enableOutput,8000,disable,,,,,,
+
+BLE sendcmd,getLedStatus,,TC51.sendCommandByName,8000,getLedStatus,,,,,,
+BLE sendcmd,setLedWhite100,,TC51.sendCommandByName,8000,setLedWhite100,,,,,,
+BLE sendcmd,Wait for White,DELAY,Global.Delay,15000,50,,,,,,
+BLE sendcmd,White LED Test,,TC51.LED_Test,15000,1.00,,,,,,
+BLE sendcmd,setLedRed100,,TC51.sendCommandByName,8000,setLedRed100,,,,,,
+BLE sendcmd,Wait for Red,DELAY,Global.Delay,15000,50,,,,,,
+BLE sendcmd,Red LED Test,,TC51.LED_Test,15000,2.00,,,,,,
+BLE sendcmd,setLedGreen100,,TC51.sendCommandByName,8000,setLedGreen100,,,,,,
+BLE sendcmd,Wait for Green,DELAY,Global.Delay,15000,50,,,,,,
+BLE sendcmd,Green LED Test,,TC51.LED_Test,15000,3.00,,,,,,
+BLE sendcmd,setLedBlue100,,TC51.sendCommandByName,8000,setLedBlue100,,,,,,
+BLE sendcmd,Wait for Blue,DELAY,Global.Delay,15000,50,,,,,,
+BLE sendcmd,Blue LED Test,,TC51.LED_Test,15000,4.00,,,,,,
+BLE sendcmd,setLedOff,,TC51.sendCommandByName,8000,setLedOff,,,,,,

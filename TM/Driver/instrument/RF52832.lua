@@ -7,8 +7,8 @@ local CRC = require("utils.CRC")
 local crc_ccitt = CRC.makePredefineFunc("crc-ccitt-false")
 local time_utils = require("utils.time_utils")
 local common = require("utils.common")
-local TMSync = require("TestContext.TMSync")
-local OTADriver = require("instrument.OTA")
+-- local TMSync = require("TestContext.TMSync")
+-- local OTADriver = require("instrument.OTA")
 RF52832.UUIDTab = {}
 RF52832.CHARTab = {}
 
@@ -105,7 +105,7 @@ function RF52832:openByComName(deviceName)
                     local recvs = common.split(recv,"\r\n")
                     -- print("recvs[1]"..recvs[1])
                     recv = string.match(recvs[1],"%w+,(%w+)")
-                    if recv == deviceName then
+                    if recv then
                         self:writeString("AT+EXIT")
                         self.atATmode = false
                         isSuccess = true
@@ -396,14 +396,14 @@ function RF52832:scanDevicesWithTimeout(timeout)
     -- self:setDetectString("Enso+")
     self:writeString(cmd)
     self:setDetectString("OK\r\n")
-    self:waitReadString(2000)
-    self:setDetectString("Enso")
-    time_utils.delay(5000)
+    self:waitReadString(500)
+    self:setDetectString("\n")
+    time_utils.delay(1000)
     local recv = self:waitReadString(timeout*1000)
     print("RECV",recv)
     -- self:setDetectString("OK\r\n")
     self.scanDeviceList = {} 
-    for handle, macAddr, rssi, deviceName in string.gmatch(recv, "(%d+)%s+([%w:]+)%s+(%-?%d+)%s+(Enso)") do
+    for handle, macAddr, rssi, deviceName in string.gmatch(recv, "(%d+)%s+([%w:]+)%s+(%-?%d+)%s+(TC51.-%-C.-)\n") do
         self.scanDeviceList[#self.scanDeviceList+1] = {handle = handle, macAddr = macAddr, rssi = rssi, deviceName = deviceName}
         print(">>scan:",handle .. " " .. macAddr .. " " .. rssi .. " " .. deviceName)
     end
@@ -1031,6 +1031,81 @@ function RF52832:OTA(macAddr,firmware,BLEObj)
     self:exitATCmdMode()
     self:clearBuffer()
     return result
+end
+
+function RF52832:connectTC51(byhandle, handleOrMacAddr, passkey, timeout)
+    local timeout = timeout or 3000
+    if not self.atATmode then
+        self:entryATCmdMode()
+    end
+    -- if #self.scanDeviceList == 0 then
+    --     return "SCAN NO DEVICE"
+    -- end
+    local cmd = ""
+    if byhandle then
+        cmd = "AT+CONNECT=" .. tostring(handleOrMacAddr)
+    else
+        cmd = "AT+CONNECT=," .. handleOrMacAddr
+    end
+    self:setDetectString("SUCCESS")
+    local chanRecv = self:sendReceive(cmd, 15000)
+
+    if chanRecv then
+        for uuid in string.gmatch(chanRecv,"%-(.-)\n") do
+            table.insert(self.UUIDTab , uuid)
+        end
+    else
+        print("--FAIL-- chanRecv is error")
+        return false
+    end
+
+    for i,v in pairs(self.UUIDTab) do
+        local char = string.match(self.UUIDTab[i],"CHAR:(%d+)")
+        if char then
+            char = tonumber(char)
+            self.CHARTab[char] = self.UUIDTab[i]
+        end
+    end
+
+    local macAddr, cnthandle = string.match(chanRecv, "([%w:]+)%s+CONNECTED%s+(%d+)")
+    print(">>>connect recv:", macAddr, cnthandle)
+
+    if macAddr then     
+        self:setDetectString("OK\r\n")
+        local TRX_cmd = "AT+TRX_CHAN=" .."1".. "," .."11".. "," .."11"
+        local recv = self:sendReceive(TRX_cmd, 3000)
+        return 'done'
+    else
+        error("RF52832.lua: connectDevice error, not found macAddr")
+    end
+end
+
+function RF52832:getTC51macAddr(timeout)
+    if not self.atATmode then
+        self:entryATCmdMode()
+    end
+    local cmd = "AT+SCAN=1,"..tonumber(timeout)
+    self:clearBuffer()
+    -- self:setDetectString("Enso+")
+    self:writeString(cmd)
+    self:setDetectString("OK\r\n")
+    self:waitReadString(500)
+    self:setDetectString("\n")
+    time_utils.delay(1000)
+    local recv = self:waitReadString(timeout*1000)
+    print("@RECV",recv)
+    -- local macAddr = recv:match("([%a%d][%a%d]:[%a%d][%a%d]:[%a%d][%a%d]:[%a%d][%a%d]:[%a%d][%a%d]:[%a%d][%a%d])")
+    -- print("macAddr= " .. macAddr)
+    self.scanDeviceList = {} 
+    local file = io.open("D:/2.txt", "w+")
+    for handle, macAddr, rssi, deviceName in string.gmatch(recv, "(%d+)%s+([%w:]+)%s+(%-?%d+)%s+(TC51BB.-%-C.-)\n") do
+        self.scanDeviceList[#self.scanDeviceList+1] = {handle = handle, macAddr = macAddr, rssi = rssi, deviceName = deviceName}
+        print(">>scan:",handle .. " " .. macAddr .. " " .. rssi .. " " .. deviceName)
+        file:write(macAddr.."#"..rssi)
+    end
+    file:close()
+    table.sort( self.scanDeviceList, sortByRSSI)
+    return self.scanDeviceList
 end
 
 return RF52832

@@ -9,6 +9,7 @@ local deviceReset = require("instrument.reset");
 local tc = require("TestContext.TestContext");
 local stationName = tc:GetStationName();
 local stationStage = tc:GetStationStage();
+local BLEObj = require("instrument.RF52832"):new("RF52832_deviceName")
 
 -- local convey = require("instrument.Convoy")
 -- local mix = require("instrument.MIX")
@@ -34,8 +35,10 @@ function _callback_.end_test(par)   --Clear function for normal test finish.you 
 	-->>Add your own onDone code above
 	global.ClearContext();
 	deviceReset.Reset();
+	BLEObj:disconnectDevice();
 	CONFIG.PROCESS_LOG_PATH = CONFIG.PROCESS_DEBUG --clear log name to step-debug
 	_Global_CloseEngineLog();
+	-- BLEObj:disconnectDevice();
 	return true
 end
 

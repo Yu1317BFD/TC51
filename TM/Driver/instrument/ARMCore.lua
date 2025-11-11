@@ -2,7 +2,7 @@ print("< ARMCore > Load instrument.ARMCore.lua....")
 local _ARM_ = {}
 local DeviceName = "ARMCore_DEVICE" .. args.id
 local ZmqDevice = require("console.ZmqDevice")
-local armObj = ZmqDevice:new("COM11", "serial")
+local armObj = ZmqDevice:new("COM4", "serial")
 local parse_module = require("module.parse_module")
 local arm_cmd_table = require("hw.ARMCommands")
 local uuid = require("utils.uuid")
@@ -383,6 +383,43 @@ function _ARM_.SetIO(sequence)
     else
         return false
     end
+end
+function _ARM_.measAdcVol(sequence)
+    -- MeasVolt INT_ADC_1: 3298 MV 
+    -- (^_^)
+    local type = sequence and sequence.param1
+    local timeout = (sequence and sequence.timeout and tonumber(sequence.timeout)) or 2000;
+    local cmd = "ADC READ"
+    local response = armObj:sendReceive(cmd, timeout) or ""
+    print("response is ##",response)
+    -- local val,unit = string.match(response,":%s*([%d%.%+%-]+)%s*([%w]+)")
+    local val = string.match(response,"volt%s*=%s*(%d+%.%d+)")
+    if type == "typec" then
+        val = val*6.9/2.2
+    else
+        val = val*2
+    end
+    if not val then
+        return "--FAIL--No Value"
+    end
+    local val_str = tonumber(string.format("%.2f",val))
+
+    return val_str
+end
+
+function _ARM_.measAdcCurr(sequence)
+
+    local timeout = (sequence and sequence.timeout and tonumber(sequence.timeout)) or 2000;
+    local cmd = "ADC READ"
+    local response = armObj:sendReceive(cmd, timeout) or ""
+    print("response is ##",response)
+    -- local val,unit = string.match(response,":%s*([%d%.%+%-]+)%s*([%w]+)")
+    local val = string.match(response,"volt%s*=%s*(%d+%.%d+)")
+    local curr = (val-2494.5)/10/0.01
+    local curr_str = tonumber(string.format("%.2f",curr))
+    print("curr is ##",curr)
+
+    return curr_str
 end
 
 
