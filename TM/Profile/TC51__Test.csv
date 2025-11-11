@@ -1,0 +1,47 @@
+GROUP,TID,DESCRIPTION,FUNCTION,TIMEOUT,PARAM1,PARAM2,UNIT,LOW,HIGH,KEY,VAL
+TYPE-C AWAKE,enableOutput,,TC51.enableOutput,8000,enable,,,,,,
+TYPE-C AWAKE,TYPEC_POWERON,,ARMCore.SetIO,8000,TYPEC_POWERON,,,,,,
+TYPE-C AWAKE,CONNECT PSU_IN_DET,,ARMCore.SetIO,8000,PSU_IN_DET,,,,,,
+TYPE-C AWAKE,Wait for 100MS,DELAY,Global.Delay,15000,100,,,,,,
+BLE CONNECT,get rssi,,TC51.getMacAddress,8000,rssi,,,-60,,,
+BLE CONNECT,get macaddr,,TC51.connectDUTbyBLE,8000,,,,,,,
+BLE sendcmd,test mode,,TC51.sendCommandByName,8000,testmode,,,,,,
+BLE sendcmd,versionQuery,,TC51.versionRead,8000,versionQuery,,,V1.1.5,V1.1.5,,
+BLE sendcmd,keyStatusQuery,,TC51.sendCommandByName,8000,keyStatusQuery,,,,,,
+BLE sendcmd,restoreStting,,TC51.restoreStting,8000,,,,,,,
+
+TYPE-C_test,read ADC,,ARMCore.measAdcVol,8000,typec,,mV,4750,5250,,
+TYPE-C_test,meas curr connect,,ARMCore.SetIO,8000,TYPEC_CURR_MEAS_GAIN10,,,,,,
+TYPE-C_test,read ADC curr,,ARMCore.measAdcCurr,8000,typec,,mA,20,,,
+TYPE-C_test,read IT6720 curr,,IT6720:readCurrent,8000,,,mA,20,,,
+TYPE-C_test,disableOutput,,TC51.enableOutput,8000,disable,,,,,,
+
+wirelessCharge,DISCONNECT_TYPE_C,,ARMCore.SetIO,8000,DISCONNECT_TYPE_C,,,,,,
+wirelessCharge,wirelessChargeOpen,,TC51.sendCommandByName,8000,wirelessChargeOpen,,,,,,
+wirelessCharge,measVolCurr,,ARMCore.measVolCurr,8000,,,,,,,
+wirelessCharge,read ADC,,ARMCore.getVal_Curr,8000,volt,,mV,4750,5250,,
+wirelessCharge,read RLOAD_CURR_SNS_VMEAS_GAIN10 ADC,,ARMCore.getVal_Curr,8000,curr,,mA,295,325,,
+wirelessCharge,DISCONNECT,,ARMCore.SetIO,8000,DISCONNECT_ALL,,,,,,
+
+wirelessCharge,wirelessChargeClose,,TC51.sendCommandByName,8000,wirelessChargeClose,,,,,,
+wirelessCharge,Wait for 50MS,DELAY,Global.Delay,1000,50,,,,,,
+wirelessCharge,wirelessChargeStatusQuery,,TC51.sendCommandByName,8000,wirelessChargeStatusQuery,,,,,,
+
+
+led_test,getLedStatus,,TC51.sendCommandByName,3000,getLedStatus,,,,,,
+led_test,setLedWhite100,,TC51.sendCommandByName,3000,setLedWhite100,,,,,,
+led_test,White LED Test,,TC51.LED_Test,3000,1.00,,outier,0.1,80,,
+
+led_test,setLedRed100,,TC51.sendCommandByName,3000,setLedRed100,,,,,,
+led_test,Red LED Test,,TC51.LED_Test,3000,2.00,,outier,0.1,80,,
+
+led_test,setLedGreen100,,TC51.sendCommandByName,3000,setLedGreen100,,,,,,
+led_test,Green LED Test,,TC51.LED_Test,3000,3.00,,outier,0.1,80,,
+
+led_test,setLedBlue100,,TC51.sendCommandByName,3000,setLedBlue100,,,,,,
+led_test,Blue LED Test,,TC51.LED_Test,3000,4.00,,outier,0.1,80,,
+led_test,setLedOff,,TC51.sendCommandByName,3000,setLedOff,,,,,,
+
+EXIT TEST MODE,exit,,TC51.sendCommandByName,3000,exittestmoede,,,,,,
+
+

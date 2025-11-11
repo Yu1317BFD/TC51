@@ -202,6 +202,8 @@ function CommInterface:sendReceive(cmd, timeout, len)
 end
 
 function CommInterface:sendReceiveHex(cmd, timeout)
+    print("wait sendReceivehex")
+
     if not self:isOpen() then
         print("CommInterface:sendReceiveHex:device not open(" .. self.deviceName .. ")");
         return;
@@ -209,6 +211,7 @@ function CommInterface:sendReceiveHex(cmd, timeout)
 
     self:clearBuffer();
     self:writeHexString(cmd);
+    print("cmd is",cmd)
     self:waitForLength(timeout);
     return self:readHexString();
 end

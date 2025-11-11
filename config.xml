@@ -1,41 +1,42 @@
 <?xml version="1.0" encoding="utf-8"?>
 <System name ="ATManager" version ="1.0.0.0">
-  <UserAuthority>
-    OPERATOR
-    ENGINEER
-    ADMINISTRATOR
-  </UserAuthority>
-  <Buttons>
-     <Pause show="true"></Pause>
-     <Abort show="true"></Abort>
-     <Reset show="false"></Reset>
-  </Buttons>
-  <Servers>
-    <StringServer port="8899"></StringServer>
-    <BinaryServer port="8800"></BinaryServer>
-  </Servers>
-  <Plugins>
-    <Plugin>
-      <DllName>TMPlugin.dll</DllName>
-      <Version check ="True">1.0.0.0</Version>
-      <Icon>3</Icon>
-      <InitRanking>1</InitRanking>
-      <StartRanking>1</StartRanking>
-      <StopRanking>1</StopRanking>
-      <ResetRanking>1</ResetRanking>
-      <UserControl startx="0" starty="0" length="0" width="0"></UserControl>
-      <ConfigView startx="10" starty="10" length="1500" width="1500"></ConfigView>
-    </Plugin>
-    <Plugin>
-      <DllName>TMSync.dll</DllName>
-      <Version check ="True">1.0.0.0</Version>
-      <Icon>8</Icon>
-      <InitRanking>1</InitRanking>
-      <StartRanking>1</StartRanking>
-      <StopRanking>1</StopRanking>
-      <ResetRanking>1</ResetRanking>
-      <UserControl startx="0" starty="0" length="0" width="0"></UserControl>
-      <ConfigView startx="10" starty="10" length="1500" width="1500"></ConfigView>
-    </Plugin>
-  </Plugins>
+	<UserAuthority>
+		OPERATOR
+		TECHNICIAN
+		ENGINEER
+		ADMINISTRATOR
+	</UserAuthority>
+	<Buttons>
+		<Pause show="true"></Pause>
+		<Abort show="true"></Abort>
+		<Reset show="false"></Reset>
+	</Buttons>
+	<Servers>
+		<StringServer port="8899"></StringServer>
+		<BinaryServer port="8800"></BinaryServer>
+	</Servers>
+	<Plugins>
+		<Plugin>
+			<DllName>TMPlugin.dll</DllName>
+			<Version check ="True">1.0.0.0</Version>
+			<Icon>3</Icon>
+			<InitRanking>1</InitRanking>
+			<StartRanking>1</StartRanking>
+			<StopRanking>1</StopRanking>
+			<ResetRanking>1</ResetRanking>
+			<UserControl startx="0" starty="0" length="0" width="0"></UserControl>
+			<ConfigView startx="10" starty="10" length="1500" width="1500"></ConfigView>
+		</Plugin>
+		<Plugin>
+			<DllName>TMSync.dll</DllName>
+			<Version check ="True">1.0.0.0</Version>
+			<Icon>8</Icon>
+			<InitRanking>1</InitRanking>
+			<StartRanking>1</StartRanking>
+			<StopRanking>1</StopRanking>
+			<ResetRanking>1</ResetRanking>
+			<UserControl startx="0" starty="0" length="0" width="0"></UserControl>
+			<ConfigView startx="10" starty="10" length="1500" width="1500"></ConfigView>
+		</Plugin>
+	</Plugins>
 </System>

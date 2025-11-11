@@ -7,6 +7,12 @@ local json = require("dkjson")
 local TConfig = require("TestContext.TestConfig");
 local _StatisticsLog = {};
 
+require("pathManager")
+local testconfigpath = deleteLastPathComponent(CurrentDir()).."\\TM\\TesterConfig\\TesterMsgConfig.json"
+print(testconfigpath)
+local loginuserinfopath = "C:\\vault\\LoginUserInfo.json"
+print(loginuserinfopath)
+
 _StatisticsLog.Name = "TestManager_Profile_Module"..tostring(args.module).."_Slot"..tostring(args.uut).."_DefaultName";
 _StatisticsLog.FullPath = JoinPath(DLCommon.logBaseFolder,"Module"..tostring(args.module).."_Slot"..tostring(args.uut).."_TestScript.csv");
 _StatisticsLog.FullPath_o = JoinPath(DLCommon.logBaseFolder,"Module"..tostring(args.module).."_Slot"..tostring(args.uut).."_TestScript.csv");
@@ -20,6 +26,58 @@ _StatisticsLog.ItemsValue    = {};
 -- _StatisticsLog.ItemsErrMsg   = "";
 -- _StatisticsLog.ItemsFailList = {};
 
+local function getValfromJson(param)
+    local file = io.open(testconfigpath,"r")
+    local content = file:read("*a")
+    local testconfig = json.decode(content)
+    file:close()
+    print(testconfig[tostring(param)])
+    return testconfig[tostring(param)]
+end
+
+local function getOperator()
+    local file, err = io.open(loginuserinfopath,"r")
+    if not file then
+        print("error, open fail:", err)
+        return "Unknown"
+    end
+    local content = file:read("*a")
+    -- local testconfig = json.decode(content)
+    file:close()
+    local success, testconfig = pcall(json.decode, content)
+    if not success then
+        print("erroe,JSON fail:", testconfig)
+        return "Unknown"
+    end
+    print(testconfig["Authority"])
+    print(testconfig["ID"])
+    if testconfig["ID"] and testconfig["ID"] ~= "" then
+        return testconfig["ID"]
+    else
+        return testconfig["Authority"]
+    end
+    -- return loginuserinfopath["HWVersion"]
+end
+
+local function getOperatorAuthority()
+    local file = io.open(loginuserinfopath,"r")
+    local content = file:read("*a")
+    local testconfig = json.decode(content)
+    file:close()
+    print(testconfig["Authority"])
+    if testconfig["Authority"] == "OPERATOR" then
+    	return 1
+    elseif testconfig["Authority"] == "TECHNICIAN" then
+    	return 2
+    elseif testconfig["Authority"] == "ENGINEER" then
+    	return 3
+    elseif testconfig["Authority"] == "ADMINISTRATOR" then
+    	return 4
+    else
+    	return "N/A"
+    end
+end
+
 function _StatisticsLog:isLogExisted(dateTime)
 	self.FullPath = JoinPath(DLCommon.logBaseFolder,self.Name.."_"..dateTime..".csv");
 	self.FullPath_o = JoinPath(JoinPath(DLCommon.logBaseFolder,os.date("%Y-%m-%d")),self.Name.."_"..dateTime..".csv");
@@ -32,6 +90,30 @@ function _StatisticsLog:isLogExisted(dateTime)
 	else
 		return false;
 	end
+end
+
+local function get_mac_windows()
+    local handle = io.popen('getmac /FO CSV /NH')
+    if handle then
+        local result = handle:read("*a")
+        handle:close()
+        -- Extract the first MAC address
+        local mac = result:match('"(.-)"')
+
+        local file = io.open(testconfigpath,"r")
+	    local content = file:read("*a")
+	    local testconfig = json.decode(content)
+	    file:close()
+	    testconfig["PC_MAC"] = mac
+	    print(testconfig["PC_MAC"])
+	    local newContent = json.encode(testconfig)
+	    print(newContent)
+	    local file = io.open(testconfigpath,"w")
+	    file:write(newContent)
+	    file:close()
+        return mac
+    end
+    return nil
 end
 
 function _StatisticsLog:WriteLogContent(filepath,content)
@@ -52,13 +134,22 @@ end
 
 function _StatisticsLog:CombineCSVHead()
 	-- body
-	local csv_header_1 = ""..",".."Intelligent"..",".."SoftWare Version: "..""..","..""..",".."V1.0_20180203_M0".."\n";		--first Line
-	local csv_header_2 = "SerialNumber,Config,Station ID,Site ID,Test PASS/FAIL STATUS,Error Message,List of Failing Tests,Test Start Time,Test Stop Time,Total Test Time"..","..table.concat(self.ItemsName,",").."\n";
-	local csv_header_3 = "Upper Limit ----->,,,,,,,,,,"..table.concat(self.ItemsUpper,",").."\n";
-	local csv_header_4 = "Lower Limit ----->,,,,,,,,,,"..table.concat(self.ItemsLower,",").."\n";
-	local csv_header_5 = "Measurement Unit ----->,,,,,,,,,,"..table.concat(self.ItemsUnit,",").."\n";
+	-- local csv_header_1 = ""..",".."KAVAN"..",".."SoftWare Version: "..""..","..""..",".."V1.0_20251017_M0".."\n";		--first Line
+	-- local csv_header_2 = "SerialNumber,Config,Station ID,Site ID,Test PASS/FAIL STATUS,Error Message,List of Failing Tests,Test Start Time,Test Stop Time,Total Test Time"..","..table.concat(self.ItemsName,",").."\n";
+	-- local csv_header_3 = "Upper Limit ----->,,,,,,,,,,"..table.concat(self.ItemsUpper,",").."\n";
+	-- local csv_header_4 = "Lower Limit ----->,,,,,,,,,,"..table.concat(self.ItemsLower,",").."\n";
+	-- local csv_header_5 = "Measurement Unit ----->,,,,,,,,,,"..table.concat(self.ItemsUnit,",").."\n";
 
-	local head = csv_header_1..csv_header_2..csv_header_3..csv_header_4..csv_header_5;
+	-- local head = csv_header_1..csv_header_2..csv_header_3..csv_header_4..csv_header_5;
+
+	-- local csv_header_1 = ""..",".."KAVAN"..",".."SoftWare Version: "..""..","..""..",".."V1.0_20251017_M0".."\n";
+	local csv_header_2 = "Barcode,ProductBthMac,ProductNo,MachineNo,FixtureNo,Cave,PC_IP,PC_Mac,SWVersion,HWVersion,Operator,OperatorAuthority,FailItem,Testresult,Test Start Time,Test Stop Time,Total Test Time"..","..table.concat(self.ItemsName,",").."\n";
+	local csv_header_3 = "Upper Limit,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,"..table.concat(self.ItemsUpper,",").."\n";
+	local csv_header_4 = "Lower Limit,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,"..table.concat(self.ItemsLower,",").."\n";
+	local csv_header_5 = "Unit,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,N/A,"..table.concat(self.ItemsUnit,",").."\n";
+
+	local head = csv_header_2..csv_header_3..csv_header_4..csv_header_5;
+
 	return head;
 end
 
@@ -156,6 +247,39 @@ function _StatisticsLog:ResolveMessage(MsgTime,MsgContent)
 		return;
 
 	elseif MsgContent.event == DLCommon.MsgType.MSG_SEQUENCE_END then
+
+		local ProductBthMac = ""
+		local ProductNo = ""
+		local MachineNo = ""
+		local FixtureNo = ""
+		local Cave = 1
+		local PC_IP = ""
+		local PC_Mac = ""
+		local SWVersion = ""
+		local HWVersion = ""
+		local Operator = ""
+		local OperatorAuthority = ""
+		ProductBthMac =getValfromJson("ProductBthMac")
+		ProductNo = getValfromJson("ProductNo")
+		MachineNo = getValfromJson("MachineNo")
+		FixtureNo = getValfromJson("FixtureNo")
+		PC_IP = getValfromJson("PC_IP")
+		-- PC_Mac = getValfromJson("PC_MAC")
+		PC_Mac = get_mac_windows()
+
+		SWVersion = getValfromJson("SWVersion")
+		HWVersion = getValfromJson("HWVersion")
+		-- ProductBthMac = getProductBthMac()
+		-- ProductNo = getProductNo()
+		-- MachineNo = getMachineNo()
+		-- FixtureNo = getFixtureNo()
+		-- PC_IP = getPC_IP()
+		-- PC_Mac = getPC_Mac()
+		-- SWVersion = getSWVersion()
+		-- HWVersion = getHWVersion()
+		Operator = getOperator()
+		OperatorAuthority = getOperatorAuthority()
+
 		local MLBConfig = "";
 		local SNLen = #DLContext.MLBSN;
 		if SNLen > 0 then
@@ -166,7 +290,12 @@ function _StatisticsLog:ResolveMessage(MsgTime,MsgContent)
 		for i=1,reMainCount do
 			self.ItemsValue[#self.ItemsValue+1] = "";
 		end
-		local CsvContent = DLContext.MLBSN..","..MLBConfig..","..TConfig.TesterName..","..tostring(args.module)..","..DLContext.TestResult..","..DLContext.ItemsErrMsg..","..table.concat(DLContext.ItemsFailList,";")..","..DLContext.StartTime..","..DLContext.StopTime..","..DLContext.TotalTime..","..table.concat(self.ItemsValue,",").."\n";		
+		-- local CsvContent = DLContext.MLBSN..","..MLBConfig..","..TConfig.TesterName..","..tostring(args.module)..","..DLContext.TestResult..","..DLContext.ItemsErrMsg..","..table.concat(DLContext.ItemsFailList,";")..","..DLContext.StartTime..","..DLContext.StopTime..","..DLContext.TotalTime..","..table.concat(self.ItemsValue,",").."\n";		
+
+		local CsvContent = DLContext.MLBSN..","..ProductBthMac..","..ProductNo..","..MachineNo..","..FixtureNo..","..Cave..","..PC_IP..","..PC_Mac..","..SWVersion..","..HWVersion..","..Operator..","..OperatorAuthority..","..table.concat(DLContext.ItemsFailList,";")..","..DLContext.TestResult..","..DLContext.StartTime..","..DLContext.StopTime..","..DLContext.TotalTime..","..table.concat(self.ItemsValue,",").."\n";
+
+		-- local CsvContent = DLContext.MLBSN..","..ProductBthMac..","..ProductNo..","..MachineNo..","..FixtureNo..","..Cave..","..PC_IP..","..PC_Mac..","..SWVersion..","..HWVersion..","..Operator..","..OperatorAuthority..","..table.concat(DLContext.ItemsFailList,";")..","..DLContext.TestResult..","..DLContext.StartTime..","..DLContext.StopTime..","..DLContext.TotalTime..","..table.concat(self.ItemsValue,",").."\n";
+
 		if self:isLogExisted(DLContext.TestDate) then			
 			self:WriteLogContent(self.FullPath,CsvContent);
 		else			

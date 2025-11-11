@@ -4,14 +4,14 @@
     "zmqports":"$(ProjectWorkDir)\\TM\\TesterConfig\\zmqports.json",
     "stations":[
         {
-            "name":"kavan",
+            "name":"TC51_01",
             "stage":"test1",
-            "script":"$(ProjectWorkDir)\\TM\\Profile\\debug__Test.csv"
+            "script":"$(ProjectWorkDir)\\TM\\Profile\\TC51__Test.csv"
         },
         {
-            "name":"kavan222222",
+            "name":"TC51_02",
             "stage":"test2",
-            "script":"$(ProjectWorkDir)\\TM\\Profile\\debug__Test.csv"
+            "script":"$(ProjectWorkDir)\\TM\\Profile\\TC51__Test.csv"
         }
     ],
     "processes": [

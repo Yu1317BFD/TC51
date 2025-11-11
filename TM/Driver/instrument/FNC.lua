@@ -192,6 +192,8 @@ end
 function FNC.hwds(sequence)
 	local cmd = sequence.param1
 	fncObj:writeString(cmd,1000)
+	time_utils.delay(3000)
+	fncObj:clearBuffer()
 	return true
 end
 
@@ -338,15 +340,16 @@ function FNC.readAlms(sequence)
 	return false
 end
 
-
+local extraSec = ""
 function FNC.setTime(sequence)
-    local now_time = time_utils.get_format_time_string_ms("yyyy-MM-dd HH:mm")
+    local now_time = time_utils.get_format_time_string_ms("yyyy-MM-dd HH:mm:ss")
     -- print("now", now_time)
-    local year_full, month, day, hour, minute = now_time:match(
-        "^(%d%d%d%d)%-(%d%d)%-(%d%d) (%d%d):(%d%d)$"
+    local year_full, month, day, hour, minute, sec = now_time:match(
+        "^(%d%d%d%d)%-(%d%d)%-(%d%d) (%d%d):(%d%d):(%d%d)$"
     )
     -- 提取年份最后两位
     local year_short = year_full:sub(-2)
+    extraSec = tonumber(sec)
     -- -- 构造命令字符串
     local cmd = string.format("$tim,%s,%s,%s,%s,%s\r",
         month,
@@ -411,7 +414,7 @@ function FNC.measureDAC(sequence)
 		VW_138 = value/1000
 		return VW_138
 	elseif  sequence.param2 == "VTS_DIV" then
-		VTS_DIV = value/1000
+		VTS_DIV = math.abs(value/1000)
 		return VTS_DIV
 	end
 	if string.find(DACSlot,"DAC0") and sequence.param2 == "VBias" then
@@ -864,7 +867,9 @@ function FNC.cali(sequence)
 		CI1_offset = math.floor(CI1_offset+0.5)
 		CI2_offset = math.floor(CI2_offset+0.5)
 		local minOffset =  (CI1_offset < CI2_offset) and CI1_offset or CI2_offset
-		local maxOffset =  (CI1_offset < CI2_offset) and CI1_offset or CI2_offset
+		minOffset = minOffset - 1092
+		local maxOffset =  (CI1_offset > CI2_offset) and CI1_offset or CI2_offset
+		maxOffset = maxOffset + 1092
 
 		cmd =  cmd..","..Mi1..","..Mi2..","..CI1_offset..","..CI2_offset..","..minOffset..","..maxOffset
 	end
@@ -934,89 +939,190 @@ end
 
 
 
-function FNC.extractAndValidateLog(logText)
-    -- 按行分割日志
+-- 月份名称到数字的映射表（支持完整名称和缩写）
+local month_map = {
+    January = 1, Jan = 1, Jany = 1,
+    February = 2, Feb = 2, Feby = 2,
+    March = 3, Mar = 3, Mch = 3,
+    April = 4, Apr = 4, Apl = 4,
+    May = 5,
+    June = 6, Jun = 6,
+    July = 7, Jul = 7, Jy = 7,
+    August = 8, Aug = 8, Ag = 8,
+    September = 9, Sep = 9, Sept = 9, Spt = 9,
+    October = 10, Oct = 10, Octr = 10,
+    November = 11, Nov = 11, Nv = 11,
+    December = 12, Dec = 12, Dc = 12
+}
+
+-- 将时间字符串转换为时间表（用于 os.time）
+local function parse_time(time_str)
+    -- 尝试匹配格式: "July 18 2025 12:05:46"
+    local month_str, day, year, hour, min, sec = 
+        time_str:match("(%a+)%s+(%d+)%s+(%d+)%s+(%d+):(%d+):(%d+)")
+    
+    if not month_str then
+        return nil, "无法解析时间格式"
+    end
+    
+    -- 查找月份数字（不区分大小写）
+    local month = nil
+    for k, v in pairs(month_map) do
+        if k:lower() == month_str:sub(1, #k):lower() then
+            month = v
+            break
+        end
+    end
+    
+    if not month then
+        return nil, "无法识别的月份: " .. month_str
+    end
+    
+    -- 转换为数字
+    year, day = tonumber(year), tonumber(day)
+    hour, min, sec = tonumber(hour), tonumber(min), tonumber(sec)
+    
+    if not (year and day and hour and min and sec) then
+        return nil, "无效的数字格式"
+    end
+    
+    -- 返回时间表（os.time 格式）
+    return {
+        year = year,
+        month = month,
+        day = day,
+        hour = hour,
+        min = min,
+        sec = sec
+    }
+end
+
+
+local function extractAndValidateLog(logText)
+    local result = {}
     local lines = {}
+    
+    -- 分割文本为行
     for line in logText:gmatch("[^\r\n]+") do
         table.insert(lines, line)
     end
     
-    -- 提取关键信息
-    local result = {
-        serialNumber = lines[1],        -- 第一行：序列号
-        softwareVersion = lines[2],     -- 第二行：软件版本
-        timestamp = lines[3],           -- 第三行：时间戳
-        recent_glucose_reading = nil,
-        timeValid = false,              -- 时间有效性标志
-        timeDifference = nil,            -- 时间差值(秒)
-        recent_glucose_diff = nil
-    }
+    -- 提取产品SN（第一行）
+    if #lines >= 1 then
+        result.sn = lines[1]
+    end
     
-    -- 解析日志中的时间
-    local logMonth, logDay, logYear, logHour, logMin, logSec = 
-        result.timestamp:match("(%a+)%s+(%d+)%s+(%d+)%s+(%d+):(%d+):(%d+)")
+    -- 提取版本信息（第二行）
+    if #lines >= 2 then
+        result.softwareVersion = lines[2]
+    end
     
-    -- 转换月份名称到数字
-    local monthMap = {
-        Jan = 1, Feb = 2, Mar = 3, Apr = 4, May = 5, Jun = 6,
-        Jul = 7, Aug = 8, Sep = 9, Oct = 10, Nov = 11, Dec = 12
-    }
-    logMonth = monthMap[logMonth]
+    -- 提取系统时间（第三行）
+    if #lines >= 3 then
+        result.dutSystemTime = lines[3]
+    end
     
-    -- 获取当前系统时间
-    local currentTime = os.time()
-    local logTime = os.time({
-        year = tonumber(logYear),
-        month = logMonth,
-        day = tonumber(logDay),
-        hour = tonumber(logHour),
-        min = tonumber(logMin),
-        sec = tonumber(logSec)
-    })
-    
-    -- 计算时间差(秒)
-    result.timeDifference = os.difftime(currentTime, logTime)
-    
-    -- 检查时间差是否在1分钟(60秒)内
-    result.timeValid = math.abs(result.timeDifference) <= 5
+    -- 提取血糖校准信息（查找以三位数字开头的行）
+    for _, line in ipairs(lines) do
+        -- 匹配格式：三位数字 + 空格 + 日期时间
+        local calibValue, calibTime = line:match("^(%d%d%d)%s+([A-Za-z]+%s+%d+%s+%d%d%d%d%s+%d%d:%d%d)")
+        if calibValue and calibTime then
+            result.calibration = {
+                value = calibValue,
+                time = calibTime..":00"
+            }
+            break
+        end
+    end
     
     return result
 end
 
 
-local memLog = ""
-function FNC.logVerify(sequence)
-    local log = memLog
-	-- 调用函数并打印结果
-	local logData = FNC.extractAndValidateLog(log)
 
-	-- 输出提取的信息
-	print("=== 日志信息 ===")
-	print("序列号:", logData.serialNumber)
-	print("软件版本:", logData.softwareVersion)
-	print("日志时间:", logData.timestamp)
-	if sequence.param2 == "SN" then
-		return logData.serialNumber
-	elseif sequence.param2 == "SWVer" then
-		return logData.softwareVersion
-	elseif sequence.param2 == "RTC_deviation" then
-		-- 输出时间验证结果
-		print("\n=== 时间验证 ===")
-		print("当前系统时间:", os.date("%b %d %Y %H:%M:%S"))
-		print("时间差值(秒):", logData.timeDifference)
-		return logData.timeDifference
-	elseif sequence.param2 == "recent_glucose_diff" then
-		return logData.recent_glucose_diff
-	else
-		return false
+local memLog = ""
+
+function FNC.logVerify(sequence)
+    -- 调用函数并打印结果
+    local logData = extractAndValidateLog(memLog)
+
+    -- 输出提取的信息
+    print("=== log message ===")
+    print("SN:", logData.sn)
+    print("softwareVersion:", logData.softwareVersion)
+    print("dut systime:", logData.dutSystemTime)
+    print("functgluc:", logData.calibration.value)
+    print("functgluc cal time:", logData.calibration.time)
+    -- local systime =  time_utils.get_format_time_string_ms("yyyy-MM-dd HH:mm")
+    local systime =  math.floor(time_utils.get_unix_time_ms()/1000+0.5)
+    local dutsystime = parse_time(logData.dutSystemTime)
+    print(systime)
+    local functglucCalTime = parse_time(logData.calibration.time)
+    functglucCalTime = os.time(functglucCalTime)
+    print(functglucCalTime)
+    -- print(os.date("%Y-%m-%d %H:%M:%S", systime))
+    local timestamp = os.time(dutsystime)
+    print(timestamp)
+    print("dut systime"..os.date("%Y-%m-%d %H:%M:%S", timestamp))
+    print("test systime"..os.date("%Y-%m-%d %H:%M:%S", systime))
+    print("functglucCal time"..os.date("%Y-%m-%d %H:%M:%S", functglucCalTime))
+    if sequence.param1 == "SN" then
+    	if logData.sn == SN then
+         	return logData.sn
+        else
+        	print("Unexpected serialNumber")
+        	return false
+        end
+    elseif sequence.param1 == "SWVer" then
+        return logData.softwareVersion
+    elseif sequence.param1 == "RTC_deviation" then
+        -- 输出时间验证结果
+        print("\n=== time verify ===")
+        local timeDifference = math.abs(tonumber(systime) - tonumber(timestamp) - extraSec)
+        print(timeDifference)
+        return timeDifference
+    elseif sequence.param1 == "recent_glucose_diff" then
+        local recent_glucose_diff = math.abs((tonumber(systime) - tonumber(functglucCalTime)))
+        print(recent_glucose_diff)
+        return recent_glucose_diff
+    else
+    	print("Not vaild key")
+        return false
+    end
+end
+
+
+
+local functgluc = ""
+function FNC.log(sequence)
+	local cmd = "$log,1"
+	local response = fncObj:sendReceive(cmd, 1000)
+	
+	for i = 1,10 do
+		if response == "" then
+			print("got nil from FNC")
+			return false
+		elseif string.find(response,"Fail") then
+			print("Error CMD "..cmd)
+			return false
+		elseif string.find(response,"Log Not Found") then
+			response = fncObj:sendReceive(cmd, 1000)
+			time_utils.delay(1000)
+		else
+			print("Got message form FNC"..response)
+			local functgluc = tonumber(response:match("\n(%d%d%d)%s")) 
+			return functgluc
+		end
 	end
+	return false
 end
 
 
 function FNC.mem(sequence)
 	local cmd = "mem"
+	fncObj:clearBuffer()
 	fncObj:writeString(cmd)
-	time_utils.delay(200)
+	time_utils.delay(300)
 	local response = fncObj:readString()
 	if response == "" then
 		print("got nil from FNC")
@@ -1102,7 +1208,7 @@ function FNC.hwda(sequence)
 end
 
 
-function glucoseVal(sequence)
+function FNC.glucoseVal(sequence)
 	local cmd = "$log,1"
 	local response = fncObj:sendReceive(cmd, 1000)
 	local result = string.match(text, "\n%s*(%d+)")

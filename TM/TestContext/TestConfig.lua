@@ -1,6 +1,10 @@
 local TestConfig = {}
 local JsonUtil = require("utils.JsonUtil")
-require "pathManager"
+-- require "pathManager"
+local json = require("dkjson")
+require("pathManager")
+local testconfigpath = deleteLastPathComponent(CurrentDir()).."\\TM\\TesterConfig\\TesterMsgConfig.json"
+print(testconfigpath)
 
 TestConfig.LogPath     = "C:\\vault\\intelli_log"
 TestConfig.ProjectName = ""
@@ -12,6 +16,18 @@ TestConfig.LogPrefix   = ""
 TestConfig.LogValidDay = 5
 TestConfig.ConfigPath  = JoinPath(JoinPath("C:","vault"),"Intelli_Config")
 
+local function getLogBaseFolder()
+    local file = io.open(testconfigpath,"r")
+    local content = file:read("*a")
+    local testconfig = json.decode(content)
+    file:close()
+    print(testconfig["LogPath"])
+    TestConfig.LogPath = testconfig["LogPath"]
+    -- return testconfig["LogPath"]
+end
+
+
+getLogBaseFolder()
 
 local global_config_path = JoinPath(TestConfig.ConfigPath,"TesterConfig.json");
 function TestConfig.GetTesterConfigInfo(slot)

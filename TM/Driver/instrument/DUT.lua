@@ -9,7 +9,7 @@ local time_utils = require("utils.time_utils")
 local common = require("utils.common")
 local TMSync = require("TestContext.TMSync")
 local TMPlugin = require("TestContext.TMPlugin")
-local smuComm = require("instrument.smuComm")
+-- local smuComm = require("instrument.smuComm")
 local tc = require("TestContext.TestContext")
 local json = require "dkjson"
 DUT.resultTab = {}
@@ -475,7 +475,11 @@ end
 
 function DUT.scanDevicesWithTimeoutML(sequence)
     local timeout = sequence and sequence.param1 or 10
-    BLEObj:scanDevicesWithTimeout(timeout)
+    local scanList = BLEObj:scanDevicesWithTimeout(timeout)
+    if #scanList > 0 then
+        return true
+    end
+    return false
 end
 
 function DUT.connectDUTbyBLE(sequence)

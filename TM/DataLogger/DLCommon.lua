@@ -1,6 +1,11 @@
 local TConfig = require("TestContext.TestConfig");
 local _DLCommon = {};
 
+local json = require("dkjson")
+require("pathManager")
+local testconfigpath = deleteLastPathComponent(CurrentDir()).."\\TM\\TesterConfig\\TesterMsgConfig.json"
+print(testconfigpath)
+
 _DLCommon.MsgType = {
 	MSG_SEQUENCE_START  = 0,
 	MSG_SEQUENCE_END    = 1,
@@ -12,7 +17,18 @@ _DLCommon.MsgType = {
 	MSG_FILE_HEAD       = 9,
 };
 
-_DLCommon.logBaseFolder = TConfig.LogPath;
+local function getLogBaseFolder()
+    local file = io.open(testconfigpath,"r")
+    local content = file:read("*a")
+    local testconfig = json.decode(content)
+    file:close()
+    print(testconfig["LogPath"])
+    _DLCommon.logBaseFolder = testconfig["LogPath"]
+end
+
+getLogBaseFolder()
+
+-- _DLCommon.logBaseFolder = TConfig.LogPath;
 
 function _DLCommon:readFile(path)
 	-- body

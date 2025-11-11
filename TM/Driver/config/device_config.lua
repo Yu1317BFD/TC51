@@ -13,23 +13,30 @@ config.PROCESS_LOG_PATH = config.PROCESS_DEBUG--this folder will named with UUT_
 config.DEBUG_FLAG_PATH  = JoinPath(TConfig.ConfigPath,"Debug_Flag.json")
 config.TEC_CONFIG_PATH  = JoinPath(TConfig.ConfigPath,"TecConfig.json")
 config.ZMQ_DEFAULT_ADDRESS = "tcp://127.0.0.1";
+local moudleKey = "module" .. tostring(args.module + 1)
+local slotKey = "slot" .. tostring(args.id - args.module * args.slots + 1)
 config.INS_ADDR = {
-    SMU2901A_deviceName = "169.254.5.2:5025",
-    DMM34470A_deviceName = "169.254.1.2:5025",
-    visaSocket_deviceName = "127.0.0.1:2077"
+    -- SMU2901A_deviceName = "169.254.5.100:5025",
+    -- DMM34470A_deviceName = "169.254.5.2:5025",
+    -- visaSocket_deviceName = "127.0.0.1:2077",
     -- IT6402_deviceName = "192.168.121.100:30000",
-    -- RF52832_deviceName = DEV_PORT_LIST[moudleKey][slotKey]["BLE_ANALYSER_PORT"],
+    -- RF52832_deviceName = "COM3"
+    -- RF52832_deviceName = "BLE01",
+    -- IT6720_deviceName = "COM5",
+    -- ECB_deviceName = "COM8",
+    -- VSCreator_deviceName = "192.168.0.10:8500",
     -- DMM3058_deviceName = "COM1",
     -- DS12020Z_deviceName = "192.168.121.229:5555",
     -- ICATFT_deviceName = DEV_PORT_LIST[moudleKey][slotKey]["LED_ANALYSER_PORT"]
 }
 
 
-config.ARM_PORT = "COM11"
-config.ARM_SETTING = "115200,n,8,1"
+-- config.ARM_PORT = "COM6"
+-- config.ARM_SETTING = "115200,n,8,1"
 
-config.SST_PORT = "COM4"
-config.SST_SETTING = "57600,n,8,1"
+-- config.SST_PORT = "COM4"
+-- config.SST_SETTING = "57600,n,8,1"
+
 
 -- config.VISA_ADDR = { SMU2901B_deviceName = "192.168.1.33"}
 

@@ -2,7 +2,7 @@ print("< ARMCore > Load instrument.ARMCore.lua....")
 local _ARM_ = {}
 local DeviceName = "ARMCore_DEVICE" .. args.id
 local ZmqDevice = require("console.ZmqDevice")
-local armObj = ZmqDevice:new("COM11", "serial")
+local armObj = ZmqDevice:new("COM4", "serial")
 local parse_module = require("module.parse_module")
 local arm_cmd_table = require("hw.ARMCommands")
 local uuid = require("utils.uuid")
@@ -17,7 +17,7 @@ local json = require("dkjson");
 local common = require("utils.common")
 
 local snHeader = "1234ABCD"
-
+local valTable = { volt=0, curr=0 }
 parse_module.init(DeviceName, arm_cmd_table, "done", "([+-]?%d*%.?%d*)", "(.+)")
 
 _ARM_.batchConfig = {partName = "", vendorName = "", dateCode = "", reelCode = "", MCUType = ""}
@@ -385,7 +385,114 @@ function _ARM_.SetIO(sequence)
     end
 end
 
+function _ARM_.measAdcVol(sequence)
+    -- MeasVolt INT_ADC_1: 3298 MV 
+    -- (^_^)
+    local type = sequence and sequence.param1
+    local timeout = (sequence and sequence.timeout and tonumber(sequence.timeout)) or 2000;
+    local cmd = "ADC READ"
+    local response = armObj:sendReceive(cmd, timeout) or ""
+    print("response is ##",response)
+    local val = string.match(response,"volt%s*=%s*(%d+%.%d+)")
+    if type == "typec" then
+        val = val*6.9/2.2
+    end
+    if not val then
+        return "--FAIL--No Value"
+    end
+    -- local val_str = tonumber(string.format("%.2f",val))
+    local val_str = math.floor(val)
+    return val_str
+end
 
+function _ARM_.measAdcCurr(sequence)
+    local type = sequence and sequence.param1
+    local timeout = (sequence and sequence.timeout and tonumber(sequence.timeout)) or 2000;
+    local cmd = "ADC READ"
+    local val = 0
+    -- for i = 1,100 do        
+        local response = armObj:sendReceive(cmd, timeout) or ""
+        print("response is ##",response)
+        -- local val,unit = string.match(response,":%s*([%d%.%+%-]+)%s*([%w]+)")
+        val = string.match(response,"volt%s*=%s*(%d+%.%d+)")
+        if type == "typec" then
+            val = (val-2498) / 10 / 0.05 
+            print("val:", val)
+        end
+        -- if val > 450 then
+        --     break
+        -- end
+        time_utils.delay(10)
+    -- end
+    -- print("val:", val)
+    if not val then
+        return "--FAIL--No Value"
+    end
+    local curr_str = math.floor(val)
+    return curr_str
+end
+
+function _ARM_.getVal_Curr(sequence)
+    local type = sequence and sequence.param1
+    local value = ""
+    if type == "curr" then
+        return valTable["curr"]
+    else
+        return valTable["volt"]
+    end
+    return false
+end
+
+function _ARM_.measVolCurr(sequence)
+    local cmd = "CPS4520 MEA"
+    local volt = 0
+    local curr = 0
+    for i=1,15 do
+        local response = armObj:sendReceive(cmd, 3000) or ""
+        print("response is ##",response)
+        if string.find(response,"err") then
+            print("error occur in meas")
+        else
+            curr = string.match(response,"vcurr%s*=%s*(%d+)")
+            print("curr is ##",curr)
+            volt = string.match(response,"volt%s*=%s*(%d+)")
+            print("@@VAL IS",volt)
+            if tonumber(volt) > 4750 and tonumber(curr) > 295 then
+                break
+            end
+        end
+        time_utils.delay(500)
+    end
+    valTable["volt"] = volt
+    valTable["curr"] = curr
+    print("#$#$#$#$"..valTable["volt"]..";"..valTable["curr"])
+    return true
+end
+
+
+
+function _ARM_.checkId(sequence)
+    local timeout = (sequence and sequence.timeout and tonumber(sequence.timeout)) or 2000;
+    local cmd = "CPS4520 ID"
+    local response = ""
+    local id = ""
+    for i = 1,12 do
+        response = armObj:sendReceive(cmd, timeout) or ""
+        print("response is ##",response)
+        -- local id = string.match(response,"cps4520%s*=%s*(%d+%s%d+)")
+        id = response:gsub("%D","")
+        print("curr is ##",id)
+        if not string.find(response,"err") then
+            break
+        end
+        time_utils.delay(500)
+    end
+    if string.find("452045204520",id) then
+        return true
+    else
+        return false
+    end
+end
 -- function _ARM_.SetIO(sequence)
 --     local model = sequence and sequence.param1
 --     local status = sequence.param2
