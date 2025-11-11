@@ -52,7 +52,7 @@ end
 
 function _StatisticsLog:CombineCSVHead()
 	-- body
-	local csv_header_1 = ""..",".."Intelligent"..",".."SoftWare Version: "..""..","..""..",".."V1.0_20180203_M0".."\n";		--first Line
+	local csv_header_1 = ""..",".."KAVAN"..",".."SoftWare Version: "..""..","..""..",".."V1.0_20251017_M0".."\n";		--first Line
 	local csv_header_2 = "SerialNumber,Config,Station ID,Site ID,Test PASS/FAIL STATUS,Error Message,List of Failing Tests,Test Start Time,Test Stop Time,Total Test Time"..","..table.concat(self.ItemsName,",").."\n";
 	local csv_header_3 = "Upper Limit ----->,,,,,,,,,,"..table.concat(self.ItemsUpper,",").."\n";
 	local csv_header_4 = "Lower Limit ----->,,,,,,,,,,"..table.concat(self.ItemsLower,",").."\n";

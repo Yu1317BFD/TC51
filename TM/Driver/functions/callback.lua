@@ -9,6 +9,8 @@ local deviceReset = require("instrument.reset");
 local tc = require("TestContext.TestContext");
 local stationName = tc:GetStationName();
 local stationStage = tc:GetStationStage();
+local BLEObj = require("instrument.RF52832"):new("RF52832_deviceName")
+local ECBObj = require("instrument.ECB"):new("ECB_deviceName")
 
 -- local convey = require("instrument.Convoy")
 -- local mix = require("instrument.MIX")
@@ -24,6 +26,7 @@ function _callback_.start_test(par)    --Initial function for startup test,you c
 	_Global_OpenEngineLog(CONFIG.PROCESS_LOG_PATH,engine_log_name);
 	tc:WriteProcessPath(CONFIG.PROCESS_LOG_PATH);
 	deviceReset.Reset();
+	ECBObj:ctrlBox("close");
 	-- <<Add your own onTest code below
 	-->>Add your own onTest code above
 	return true
@@ -34,8 +37,11 @@ function _callback_.end_test(par)   --Clear function for normal test finish.you 
 	-->>Add your own onDone code above
 	global.ClearContext();
 	deviceReset.Reset();
+	BLEObj:disconnectDevice();
 	CONFIG.PROCESS_LOG_PATH = CONFIG.PROCESS_DEBUG --clear log name to step-debug
 	_Global_CloseEngineLog();
+	ECBObj:ctrlBox("open");
+	BLEObj:disconnectDevice();
 	return true
 end
 
