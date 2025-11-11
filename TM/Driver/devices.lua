@@ -15,15 +15,15 @@ local device_list = {
     "TestContext.TMSync",
     "functions.Global",
     "functions.calibration",
-    -- "instrument.MIX",
-    -- "instrument.MixTestFunction",
-    "instrument.ARMCore",
-    "instrument.SST",
-    "instrument:visaClient",
-    -- "instrument:Counter53131A",
-    "instrument:DMM34470A",
-    "instrument.SMU2901APy",
-    "instrument.FNC"
+    -- "instrument.DUT",
+    -- "instrument:RF52832"
+    -- "instrument.ARMCore",
+    -- "instrument.SST",
+    -- "instrument:visaClient",
+    -- "instrument:DMM34470A",
+    -- "instrument.SMU2901APy",
+    -- -- "instrument.FNC",
+    -- "instrument:VSCreator"
 };
 
 
@@ -35,17 +35,17 @@ local device_list = {
 ------------------------Init HardWare-----------------------------------------
 -- InitConnect()
 
-local arm = require("instrument.ARMCore");
-local status = arm.open(CONFIG.ARM_PORT, CONFIG.ARM_SETTING);
-if not status then
-    tmPlugin.ShowMsgAssert(-1, "Slot" .. args.id .. " ARMCore Open Fail");
-end
+-- local arm = require("instrument.ARMCore");
+-- local status = arm.open(CONFIG.ARM_PORT, CONFIG.ARM_SETTING);
+-- if not status then
+--     tmPlugin.ShowMsgAssert(-1, "Slot" .. args.id .. " ARMCore Open Fail");
+-- end
 
-local sst = require("instrument.SST");
-local status = sst.open(CONFIG.SST_PORT, CONFIG.SST_SETTING);
-if not status then
-    tmPlugin.ShowMsgAssert(-1, "Slot" .. args.id .. " SST Open Fail");
-end
+-- local sst = require("instrument.SST");
+-- local status = sst.open(CONFIG.SST_PORT, CONFIG.SST_SETTING);
+-- if not status then
+--     tmPlugin.ShowMsgAssert(-1, "Slot" .. args.id .. " SST Open Fail");
+-- end
 
 
 for _, mod in ipairs(device_list) do
@@ -53,15 +53,16 @@ for _, mod in ipairs(device_list) do
         local insModule = require(mod:gsub(":", "."));
         for _, deviceName in pairs(insModule.nameList) do
             print("DDDDDDDDDDDDDDDDDDDDd"..deviceName)
+            local newIns = insModule:new(deviceName)
+            local status = nil
             if string.find(deviceName,"visa") then
-                local newIns = insModule:new(deviceName)
-                -- local status = newIns:open(CONFIG.INS_ADDR[deviceName])
                 newIns:_startServer()
                 time_utils.delay(1000)
                 newIns:_startPyVisaClient()
+            elseif string.find(deviceName,"RF52832") then
+                status = newIns:openByComName(CONFIG.INS_ADDR[deviceName])
             else
-                local newIns = insModule:new(deviceName)
-                local status = newIns:open(CONFIG.INS_ADDR[deviceName])
+                status = newIns:open(CONFIG.INS_ADDR[deviceName])
             end
             if not status then
                 tmPlugin.ShowMsgAssert(-100, "Slot" .. args.id .. " " .. deviceName .. " Open Fail");
@@ -72,9 +73,9 @@ for _, mod in ipairs(device_list) do
 end
 
 
-local smu = require("instrument.SMU2901APy")
-smu.open({param1="smu",param2="USB0::0x0957::0xCD18::MY51142146::0::INSTR"})
-smu.enableOutput("OFF")
+-- local smu = require("instrument.SMU2901APy")
+-- smu.open({param1="smu",param2="USB0::10893::36865::MY61390571::0::INSTR"})
+-- smu.enableOutput("OFF")
 
 local resetModule =  require("instrument.reset")
 resetModule.Reset()

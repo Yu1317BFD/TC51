@@ -7,8 +7,8 @@ local CRC = require("utils.CRC")
 local crc_ccitt = CRC.makePredefineFunc("crc-ccitt-false")
 local time_utils = require("utils.time_utils")
 local common = require("utils.common")
-local TMSync = require("TestContext.TMSync")
-local OTADriver = require("instrument.OTA")
+-- local TMSync = require("TestContext.TMSync")
+-- local OTADriver = require("instrument.OTA")
 RF52832.UUIDTab = {}
 RF52832.CHARTab = {}
 
@@ -105,7 +105,7 @@ function RF52832:openByComName(deviceName)
                     local recvs = common.split(recv,"\r\n")
                     -- print("recvs[1]"..recvs[1])
                     recv = string.match(recvs[1],"%w+,(%w+)")
-                    if recv == deviceName then
+                    if recv then
                         self:writeString("AT+EXIT")
                         self.atATmode = false
                         isSuccess = true
@@ -396,14 +396,14 @@ function RF52832:scanDevicesWithTimeout(timeout)
     -- self:setDetectString("Enso+")
     self:writeString(cmd)
     self:setDetectString("OK\r\n")
-    self:waitReadString(2000)
-    self:setDetectString("Enso")
-    time_utils.delay(5000)
+    self:waitReadString(500)
+    self:setDetectString("\n")
+    time_utils.delay(1000)
     local recv = self:waitReadString(timeout*1000)
     print("RECV",recv)
     -- self:setDetectString("OK\r\n")
     self.scanDeviceList = {} 
-    for handle, macAddr, rssi, deviceName in string.gmatch(recv, "(%d+)%s+([%w:]+)%s+(%-?%d+)%s+(Enso)") do
+    for handle, macAddr, rssi, deviceName in string.gmatch(recv, "(%d+)%s+([%w:]+)%s+(%-?%d+)%s+(TC51.-%-C.-)\n") do
         self.scanDeviceList[#self.scanDeviceList+1] = {handle = handle, macAddr = macAddr, rssi = rssi, deviceName = deviceName}
         print(">>scan:",handle .. " " .. macAddr .. " " .. rssi .. " " .. deviceName)
     end
